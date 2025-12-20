@@ -1,0 +1,113 @@
+// backend/prisma/schema.prisma
+
+generator client {
+  provider = "prisma-client-js"
+  engineType = "binary"
+  binaryTargets = ["native", "windows"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ... (skipping unchanged parts)
+
+model Transaction {
+  id                String      @id @default(uuid())
+  user              User        @relation(fields: [user_id], references: [id])
+  user_id           String
+  encrypted_amount  String      // Stored as encrypted string for privacy
+  category          TxCategory
+  merchant_name     String?
+  timestamp         DateTime    @default(now())
+  
+  // Metadata
+  raw_sms_content   String?     // Encrypted SMS text
+  // location_point    Unsupported("geography(Point, 4326)")? 
+  
+  // Relations
+  hotspot           Hotspot?    @relation(fields: [location_hotspot_id], references: [id])
+  location_hotspot_id String?
+}
+
+model VoiceLog {
+  id                 String                 @id @default(uuid())
+  user               User                   @relation(fields: [user_id], references: [id])
+  user_id            String
+  audio_s3_url       String
+  transcription_text String
+  created_at         DateTime               @default(now())
+}
+
+// --------------------------------------
+// 3. Agentic Intelligence & Behavioral Tables
+// --------------------------------------
+
+model HealthMetrics {
+  user_id                 String   @id // 1:1 with User
+  user                    User     @relation(fields: [user_id], references: [id])
+  current_ddsb            Int      // Days of Survival
+  avg_daily_essential_spend Decimal @db.Decimal(10, 2)
+  impulse_ratio           Float    // 0.0 to 1.0
+  streak_count            Int      @default(0) // Resilience Streak
+  safety_shield_level     Int      @default(0) // Gamification
+  volatility_score        Float    @default(0.0)
+  updated_at              DateTime @updatedAt
+}
+
+enum NudgeReaction {
+  Followed
+  Ignored
+  Delayed
+}
+
+model AgentNudge {
+  id                  String        @id @default(uuid())
+  user                User          @relation(fields: [user_id], references: [id])
+  user_id             String
+  trigger_type        String        // LOCATION, APP_OPEN, etc.
+  predicted_category  String?
+  nudge_text          String
+  emotional_tone      String        // Empathetic, Urgent, etc.
+  user_reaction       NudgeReaction?
+  opportunity_cost_impact Decimal?  @db.Decimal(10, 2)
+  created_at          DateTime      @default(now())
+}
+
+model Hotspot {
+  id          String   @id @default(uuid())
+  user        User     @relation(fields: [user_id], references: [id])
+  user_id     String
+  lat         Float
+  lng         Float
+  risk_weight Float    // 0.0 to 1.0 (1.0 = High Impulse)
+  name        String?
+  
+  transactions Transaction[]
+  
+  @@index([lat, lng])
+}
+
+// --------------------------------------
+// 4. Resilience & Goals
+// --------------------------------------
+
+model FinancialGoal {
+  id              String   @id @default(uuid())
+  user            User     @relation(fields: [user_id], references: [id])
+  user_id         String
+  goal_name       String
+  target_amount   Decimal  @db.Decimal(12, 2)
+  current_saved   Decimal  @db.Decimal(12, 2) @default(0)
+  deadline        DateTime?
+  anchor_image_url String? // Emotional anchor
+}
+
+model CircuitBreaker {
+  id                  String   @id @default(uuid())
+  user_id             String   @unique // No FK constraint enforced by DB if we want strict separation, but logical FK
+  daily_impulse_limit Decimal  @db.Decimal(10, 2)
+  blocked_categories  String[] // Array of strings
+  strict_mode_enabled Boolean  @default(false)
+}
