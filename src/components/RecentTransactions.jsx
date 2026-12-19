@@ -1,49 +1,63 @@
-import { ArrowUpRight, ArrowDownLeft, Coffee, ShoppingBag, Zap, CreditCard } from 'lucide-react';
+import { Coffee, ShoppingBag, Zap, CreditCard, HeartPulse, Car, TrendingUp } from 'lucide-react';
 
 const CATEGORY_ICONS = {
   'Food & Dining': Coffee,
-  'Groceries': ShoppingBag,
-  'Transport': Zap, // Placeholder
-  'Utilities': Zap,
-  'Shopping': ShoppingBag,
-  'Loans': CreditCard
+  Groceries: ShoppingBag,
+  Transport: Car,
+  'Bills & Utilities': Zap,
+  Utilities: Zap,
+  Shopping: ShoppingBag,
+  Health: HeartPulse,
+  Loans: CreditCard,
+  Investments: TrendingUp,
 };
 
-export default function RecentTransactions({ transactions }) {
+export default function RecentTransactions({ transactions = [], onViewAll }) {
   return (
-    <div className="card">
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
-        <h3>Recent Transactions</h3>
-        <button style={{ background: 'transparent', color: 'var(--primary)', fontWeight: '500' }}>View All</button>
+    <div>
+      <div className="flex justify-between items-center mb-4">
+        <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Latest Activity</span>
+        {onViewAll && (
+          <button
+            onClick={onViewAll}
+            className="bg-transparent text-primary text-xs font-semibold hover:underline"
+          >
+            View All
+          </button>
+        )}
       </div>
-      
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-        {transactions.map((tx) => {
-          // const Icon = CATEGORY_ICONS[tx.category] || ShoppingBag;
 
-          
+      <div className="flex flex-col gap-3.5">
+        {transactions.slice(0, 6).map((tx) => {
+          const Icon = CATEGORY_ICONS[tx.category] || ShoppingBag;
+
           return (
-            <div key={tx.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                <div style={{ 
-                  padding: '10px', 
-                  borderRadius: '12px', 
-                  background: '#F1F5F9',
-                  color: '#64748B'
-                }}>
-                  <ShoppingBag size={20} />
+            <div key={tx.id} className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="p-2.5 rounded-xl bg-slate-100 text-slate-600 shrink-0">
+                  <Icon size={18} />
                 </div>
-                <div>
-                  <div style={{ fontWeight: '600', fontSize: '14px' }}>{tx.merchant}</div>
-                  <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{tx.date} • {tx.category}</div>
+                <div className="min-w-0">
+                  <div className="font-semibold text-sm text-slate-900 truncate">{tx.merchant}</div>
+                  <div className="text-xs text-slate-500 truncate">
+                    {tx.date} • {tx.category}
+                  </div>
                 </div>
               </div>
-              
-              <div style={{ textAlign: 'right' }}>
-                <div style={{ fontWeight: '600', color: tx.type === 'Wants' ? 'var(--danger)' : 'var(--text-primary)' }}>
-                  -₹{tx.amount.toLocaleString('en-IN')}
+
+              <div className="text-right shrink-0">
+                <div
+                  className={`font-semibold text-sm ${
+                    tx.type === 'Wants' ? 'text-rose-600' : tx.type === 'Investments' ? 'text-emerald-600' : 'text-slate-900'
+                  }`}
+                >
+                  {tx.type === 'Investments' ? '+' : '-'}₹{Number(tx.amount || 0).toLocaleString('en-IN')}
                 </div>
-                 {tx.type === 'Wants' && <div style={{ fontSize: '10px', color: 'var(--danger)', background: '#fee2e2', padding: '2px 6px', borderRadius: '4px', display: 'inline-block' }}>Impulse?</div>}
+                {tx.type === 'Wants' && (
+                  <div className="text-[10px] font-semibold text-rose-600 bg-rose-50 px-1.5 py-0.5 rounded inline-block">
+                    Wants
+                  </div>
+                )}
               </div>
             </div>
           );

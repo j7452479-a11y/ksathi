@@ -7,7 +7,7 @@ export const authService = {
     // Mock Login
     if (email) {
       const user = { 
-        id: 1, 
+        id: "user-123", 
         name: "Aditi Sharma", 
         email: email,
         avatar: "👩‍💼" 
@@ -23,6 +23,18 @@ export const authService = {
   },
 
   getCurrentUser: async () => {
-    return await storageAdapter.get(AUTH_KEY);
+    const user = await storageAdapter.get(AUTH_KEY);
+    if (!user) {
+        // Auto-login mock user for MVP
+        const mockUser = { 
+            id: "user-123", 
+            name: "Aditi Sharma", 
+            email: "aditi@ksathi.com",
+            avatar: "👩‍💼" 
+        };
+        await storageAdapter.set(AUTH_KEY, mockUser);
+        return mockUser;
+    }
+    return user;
   }
 };

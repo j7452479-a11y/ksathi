@@ -1,32 +1,37 @@
 export const userData = {
-  name: "Aditi Sharma",
-  liquidSavings: 154000,
-  shortTermDebt: 12000,
-  avgDailyEssential: 850,
-  targetDays: 180, // 6 months goal
-  
+  id: 'user-123',
+  name: 'Aditi Sharma',
+  liquidSavings: 48000,
+  shortTermDebt: 18000,
+  avgDailyEssential: 1000,
+  currentDDSB: 30,
+  targetDays: 180,
+  nudgeWeight: 0.55,
+
   spendingMix: {
-    labels: ['Needs', 'Wants', 'Savings'],
-    data: [60, 25, 15],
-    colors: ['#4169E1', '#E74C3C', '#2ECC71']
+    labels: ['Needs', 'Wants', 'Investments'],
+    data: [18400, 7950, 9200],
+    colors: ['#3b82f6', '#f43f5e', '#10b981'],
   },
-  
+
   recentTransactions: [
-    { id: 1, merchant: "Reliance Fresh", amount: 1240, category: "Groceries", type: "Needs", date: "Today, 10:30 AM" },
-    { id: 2, merchant: "Uber Ride", amount: 350, category: "Transport", type: "Needs", date: "Yesterday, 6:15 PM" },
-    { id: 3, merchant: "Starbucks", amount: 450, category: "Dining", type: "Wants", date: "Yesterday, 9:00 AM" },
-    { id: 4, merchant: "HDFC EMI", amount: 5000, category: "Loans", type: "Needs", date: "Oct 22" },
-    { id: 5, merchant: "Amazon", amount: 1299, category: "Shopping", type: "Wants", date: "Oct 21" },
+    { id: 101, merchant: 'Reliance Fresh', amount: 1420, category: 'Groceries', type: 'Needs', date: 'Today, 10:15 AM' },
+    { id: 102, merchant: 'Zomato', amount: 680, category: 'Food & Dining', type: 'Wants', date: 'Yesterday, 11:22 PM' },
+    { id: 103, merchant: 'Uber Auto', amount: 190, category: 'Transport', type: 'Needs', date: 'Yesterday, 6:40 PM' },
+    { id: 104, merchant: 'Chai Point', amount: 140, category: 'Food & Dining', type: 'Wants', date: '2 days ago, 4:30 PM' },
+    { id: 105, merchant: 'Apollo Pharmacy', amount: 950, category: 'Health', type: 'Needs', date: '3 days ago, 7:10 PM' },
   ],
-  
+
   goals: [
-    { id: 1, name: "Emergency Fund", target: 50000, current: 20000, color: "#2ECC71" },
-    { id: 2, name: "Debt Repayment", target: 100000, current: 5000, color: "#E74C3C" }
+    { id: 1, name: 'Emergency Fund', target: 50000, current: 22000, color: '#10b981', priority: 'High' },
+    { id: 2, name: 'Credit Card Debt', target: 30000, current: 12000, color: '#f43f5e', priority: 'High' },
+    { id: 3, name: 'Parents Medical Buffer', target: 25000, current: 9500, color: '#3b82f6', priority: 'Medium' },
   ],
-  
+
   assets: [
-    { id: 1, asset_type: 'digital_gold', quantity: 2.5, current_value: 15000, purchase_price: 12000, created_date: '2023-10-01' },
-    { id: 2, asset_type: 'liquid_fund', current_value: 25000, purchase_price: 24000, created_date: '2023-11-15' },
-    { id: 3, asset_type: 'digital_gold', quantity: 1.0, current_value: 6200, purchase_price: 6000, created_date: '2023-12-05' }
-  ]
+    { id: 1, asset_type: 'digital_gold', quantity: 2.5, current_value: 15500, purchase_price: 12400, created_date: '2026-09-10' },
+    { id: 2, asset_type: 'liquid_fund', current_value: 25000, purchase_price: 23900, created_date: '2026-10-15' },
+    { id: 3, asset_type: 'digital_gold', quantity: 1.0, current_value: 6200, purchase_price: 6000, created_date: '2026-11-28' },
+  ],
+  nudges: [],
 };

@@ -14,6 +14,7 @@ export default function SpendingAnalysis() {
   const { data } = state;
   const [isLogSpendOpen, setIsLogSpendOpen] = useState(false);
   const [voiceData, setVoiceData] = useState({});
+  const [period, setPeriod] = useState('Monthly');
   
   if (!data) return <div className="p-8 text-center text-text-secondary">Loading analysis data...</div>;
 
@@ -23,19 +24,20 @@ export default function SpendingAnalysis() {
     setIsLogSpendOpen(true);
   };
 
+  const scale = period === 'Monthly' ? 1 : period === 'Weekly' ? 0.3 : 0.1;
   const trendData = {
     labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
     datasets: [
       {
         label: 'Needs',
-        data: [1200, 800, 2500, 1100, 2000, 1800, 900],
+        data: [1200, 800, 2500, 1100, 2000, 1800, 900].map((v) => Math.round(v * scale)),
         backgroundColor: '#3b82f6',
         borderRadius: 6,
         barThickness: 12,
       },
       {
         label: 'Wants',
-        data: [400, 200, 100, 1200, 300, 800, 200],
+        data: [400, 200, 100, 1200, 300, 800, 200].map((v) => Math.round(v * scale)),
         backgroundColor: '#cbd5e1',
         borderRadius: 6,
         barThickness: 12,
@@ -55,17 +57,19 @@ export default function SpendingAnalysis() {
     }
   };
   
+  const defaultColors = ['#3b82f6', '#f43f5e', '#10b981'];
+  
   const categoryData = {
       labels: data.spendingMix.labels,
       datasets: [{
           data: data.spendingMix.data,
-          backgroundColor: data.spendingMix.colors,
+          backgroundColor: data.spendingMix.colors || defaultColors,
           borderWidth: 0,
           hoverOffset: 4
       }]
   };
   
-  const totalSpend = data.spendingMix.data.reduce((a, b) => a + b, 0);
+  const totalSpend = Math.max(1, data.spendingMix.data.reduce((a, b) => a + b, 0));
 
   return (
     <div className="flex-1 w-full max-w-7xl mx-auto flex flex-col gap-8 px-6 py-8 font-display text-text-main dark:text-gray-300 transition-colors duration-200">
@@ -74,12 +78,20 @@ export default function SpendingAnalysis() {
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4">
          <div>
             <h1 className="text-2xl font-bold text-text-header dark:text-white tracking-tight">Spending Analysis</h1>
-            <p className="text-text-secondary dark:text-gray-400 text-sm mt-1">Overview for Current Period</p>
+            <p className="text-text-secondary dark:text-gray-400 text-sm mt-1">Overview for {period} Period</p>
          </div>
          <div className="flex items-center gap-3 bg-white dark:bg-white/5 p-1 rounded-xl shadow-sm border border-border-color dark:border-white/10">
-            <button className="px-4 py-1.5 rounded-lg text-sm font-semibold bg-primary text-white shadow-sm transition-all text-xs">Monthly</button>
-            <button className="px-4 py-1.5 rounded-lg text-sm font-semibold text-text-secondary hover:bg-slate-50 dark:hover:bg-white/5 transition-all text-xs">Weekly</button>
-            <button className="px-4 py-1.5 rounded-lg text-sm font-semibold text-text-secondary hover:bg-slate-50 dark:hover:bg-white/5 transition-all text-xs">Daily</button>
+            {['Monthly', 'Weekly', 'Daily'].map((p) => (
+              <button
+                key={p}
+                onClick={() => setPeriod(p)}
+                className={`px-4 py-1.5 rounded-lg font-semibold transition-all text-xs ${
+                  period === p ? 'bg-primary text-white shadow-sm' : 'text-text-secondary hover:bg-slate-50 dark:hover:bg-white/5'
+                }`}
+              >
+                {p}
+              </button>
+            ))}
          </div>
       </div>
       
@@ -161,7 +173,7 @@ export default function SpendingAnalysis() {
             </div>
          </div>
       </div>
-      <div className="fixed bottom-6 right-6 z-50">
+      <div className="fixed bottom-6 right-24 z-50">
          <VoiceInputButton onSpeechResult={handleVoiceInput} />
       </div>
       

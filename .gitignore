@@ -12,6 +12,15 @@ dist
 dist-ssr
 *.local
 
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+backend/.env
+backend/secrets/
+*firebase-adminsdk*.json
+google-services.json
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

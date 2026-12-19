@@ -1,76 +1,105 @@
-import { storageAdapter } from './storageAdapter';
-import { userData as initialMockData } from '../lib/mockData';
+import { db } from '../lib/firebase';
+import { doc, onSnapshot, updateDoc, arrayUnion, setDoc, getDoc } from 'firebase/firestore';
+import { userData as defaultData } from '../lib/mockData';
 
-const DB_KEY = 'kuber_saathi_db_v1';
+function normalizeSpendingMix(rawMix) {
+  if (!rawMix || !Array.isArray(rawMix.data)) return defaultData.spendingMix;
+  const total = rawMix.data.reduce((sum, val) => sum + Number(val || 0), 0);
+  if (total <= 105 && rawMix.data.length === 3) {
+    return defaultData.spendingMix;
+  }
+  return rawMix;
+}
+
+export function normalizeUserDoc(raw) {
+  if (!raw) return defaultData;
+  return {
+    ...defaultData,
+    ...raw,
+    shortTermDebt: Number(raw.shortTermDebt ?? raw.totalDebt ?? defaultData.shortTermDebt),
+    avgDailyEssential: Math.max(1, Number(raw.avgDailyEssential ?? raw.avgDailyEssentialSpend ?? defaultData.avgDailyEssential)),
+    liquidSavings: Number(raw.liquidSavings ?? defaultData.liquidSavings),
+    spendingMix: normalizeSpendingMix(raw.spendingMix),
+    goals: Array.isArray(raw.goals) && raw.goals.length > 0 ? raw.goals : defaultData.goals,
+    recentTransactions: Array.isArray(raw.recentTransactions) ? raw.recentTransactions : defaultData.recentTransactions,
+    assets: Array.isArray(raw.assets) ? raw.assets : defaultData.assets,
+  };
+}
 
 export const dataService = {
-  // Initialize DB if empty
-  init: async () => {
-    const existing = await storageAdapter.get(DB_KEY);
-    if (!existing) {
-      console.log("Seeding Database...");
-      await storageAdapter.set(DB_KEY, initialMockData);
-      return initialMockData;
-    }
-    return existing;
-  },
+  subscribeToUserData: (userId, callback, errorCallback) => {
+    const userRef = doc(db, 'users', userId);
 
-  getData: async () => {
-    return await storageAdapter.get(DB_KEY);
-  },
-
-  saveData: async (newData) => {
-    return await storageAdapter.set(DB_KEY, newData);
-  },
-  
-  // Specific Actions
-  addTransaction: async (transaction) => {
-    const data = await dataService.getData();
-    if (!data) return null;
-    
-    // Add transaction
-    const newTx = { ...transaction, id: Date.now() };
-    const updatedTransactions = [newTx, ...data.recentTransactions];
-    
-    // Update Savings/Limit logic could go here
-    // For now, just update the list
-    const updatedData = { ...data, recentTransactions: updatedTransactions };
-    
-    // Update Spending Mix logic?
-    // Simplified: adjust spending mix numbers slightly
-    if (transaction.type === 'Needs') {
-       updatedData.spendingMix.data[0] += transaction.amount;
-    } else if (transaction.type === 'Wants') {
-       updatedData.spendingMix.data[1] += transaction.amount;
-    }
-    
-    await dataService.saveData(updatedData);
-    return updatedData;
-  },
-  
-  addGoal: async (goal) => {
-     const data = await dataService.getData();
-     const newGoal = { ...goal, id: Date.now(), current: 0 };
-     const updatedData = { ...data, goals: [...data.goals, newGoal] };
-     await dataService.saveData(updatedData);
-     return updatedData;
-  },
-  
-  updateGoal: async (goalId, amount) => {
-     const data = await dataService.getData();
-     const updatedGoals = data.goals.map(g => {
-        if (g.id === goalId) {
-           return { ...g, current: g.current + amount };
+    return onSnapshot(
+      userRef,
+      (docSnap) => {
+        if (docSnap.exists()) {
+          callback(normalizeUserDoc(docSnap.data()));
+        } else {
+          setDoc(userRef, defaultData)
+            .then(() => callback(defaultData))
+            .catch((err) => {
+              if (errorCallback) errorCallback(err);
+            });
         }
-        return g;
-     });
-     // deduct from liquid savings?
-     const updatedData = { 
-        ...data, 
-        goals: updatedGoals,
-        liquidSavings: data.liquidSavings - amount
-     };
-     await dataService.saveData(updatedData);
-     return updatedData;
-  }
+      },
+      (error) => {
+        if (errorCallback) errorCallback(error);
+      }
+    );
+  },
+
+  addTransaction: async (userId, transaction) => {
+    if (!userId) return null;
+    const userRef = doc(db, 'users', userId);
+    const newTx = { ...transaction, id: Date.now() };
+
+    const docSnap = await getDoc(userRef);
+    const data = docSnap.exists() ? normalizeUserDoc(docSnap.data()) : { ...defaultData };
+
+    const spendingMix = {
+      labels: [...data.spendingMix.labels],
+      data: [...data.spendingMix.data],
+      colors: [...data.spendingMix.colors],
+    };
+
+    if (transaction.type === 'Needs') spendingMix.data[0] += transaction.amount;
+    else if (transaction.type === 'Wants') spendingMix.data[1] += transaction.amount;
+    else spendingMix.data[2] += transaction.amount;
+
+    const updated = {
+      recentTransactions: [newTx, ...(data.recentTransactions || []).slice(0, 49)],
+      spendingMix,
+      liquidSavings: Math.max(0, data.liquidSavings - transaction.amount),
+    };
+
+    await updateDoc(userRef, updated);
+    return { ...data, ...updated };
+  },
+
+  addGoal: async (userId, goal) => {
+    const userRef = doc(db, 'users', userId);
+    const newGoal = { ...goal, id: Date.now(), current: 0 };
+    await updateDoc(userRef, {
+      goals: arrayUnion(newGoal),
+    });
+  },
+
+  updateGoal: async (userId, goalId, amount) => {
+    const userRef = doc(db, 'users', userId);
+    const docSnap = await getDoc(userRef);
+    const data = normalizeUserDoc(docSnap.data());
+
+    const updatedGoals = data.goals.map((g) => {
+      if (g.id === goalId) {
+        return { ...g, current: g.current + amount };
+      }
+      return g;
+    });
+
+    await updateDoc(userRef, {
+      goals: updatedGoals,
+      liquidSavings: Math.max(0, data.liquidSavings - amount),
+    });
+  },
 };
