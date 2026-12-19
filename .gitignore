@@ -11,6 +11,7 @@ node_modules
 dist
 dist-ssr
 *.local
+.vercel
 
 # Environment & Secrets
 .env
@@ -31,3 +32,6 @@ google-services.json
 *.njsproj
 *.sln
 *.sw?
+
+.vercel
+.env*
