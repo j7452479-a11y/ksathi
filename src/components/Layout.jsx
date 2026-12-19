@@ -55,9 +55,13 @@ export default function Layout() {
         <div className="mt-6 p-3 rounded-xl bg-slate-50 border border-slate-200">
           <div className="flex items-center gap-2">
             <span
-              className={`w-2 h-2 rounded-full ${
-                hindsightStatus?.connected ? 'bg-emerald-500 animate-pulse' : 'bg-amber-400'
-              }`}
+              style={{
+                width: '8px',
+                height: '8px',
+                borderRadius: '9999px',
+                display: 'inline-block',
+                backgroundColor: hindsightStatus?.connected ? '#10b981' : '#f59e0b',
+              }}
             ></span>
             <span className="text-xs font-semibold text-slate-700">
               {hindsightStatus?.connected ? 'Hindsight Cloud' : 'Memory Offline'}

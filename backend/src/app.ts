@@ -214,7 +214,8 @@ ${preRecalled.length ? preRecalled.map((m, i) => `${i + 1}. ${m.text}`).join('\n
 Instructions:
 - Use retain_memory whenever the user shares a new preference, rule, merchant alias, goal change, or coaching feedback (e.g., "Remember that...", "Call X essential", "Don't scold me").
 - Use recall_memories or reflect_on_habits when asked about past habits, trends, or why you suggested something.
-- Speak in concise, warm Hinglish/English respecting learned preferences. Never fabricate past memories.`;
+- Speak in concise, warm Hinglish/English respecting learned preferences. Never fabricate past memories.
+- Formatting: use short plain-text sentences or simple "•" bullet points. Do NOT output markdown tables (no "|---|" pipes) or raw "**" bold markers.`;
 
     const result = await groqService.runWithTools({
       systemPrompt,

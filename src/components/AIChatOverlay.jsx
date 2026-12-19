@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { MessageSquare, X, Send, BrainCircuit, Wrench } from 'lucide-react';
 import { apiService } from '../services/apiService';
 import { useAgent } from '../hooks/useAgent';
@@ -22,6 +22,14 @@ export default function AIChatOverlay() {
   ]);
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
+  const endRef = useRef(null);
+
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [messages, sending, chatOpen]);
+
+  const cleanTextDisplay = (text = '') =>
+    text.replace(/\*\*/g, '').replace(/`([^`]+)`/g, '$1').trim();
 
   const sendMessage = async (textToSend) => {
     const cleanText = (textToSend ?? input).trim();
@@ -142,7 +150,7 @@ export default function AIChatOverlay() {
             className={`flex flex-col ${msg.sender === 'user' ? 'items-end' : 'items-start'}`}
           >
             <div
-              className={`max-w-[85%] px-3.5 py-2.5 rounded-2xl text-xs leading-relaxed shadow-sm ${
+              className={`max-w-[88%] px-3.5 py-2.5 rounded-2xl text-xs leading-relaxed shadow-sm whitespace-pre-wrap ${
                 msg.sender === 'user'
                   ? 'bg-blue-600 text-white rounded-br-sm'
                   : msg.isError
@@ -150,7 +158,7 @@ export default function AIChatOverlay() {
                   : 'bg-white text-slate-800 border border-slate-200 rounded-bl-sm'
               }`}
             >
-              {msg.text}
+              {msg.sender === 'ai' ? cleanTextDisplay(msg.text) : msg.text}
             </div>
 
             {msg.sender === 'ai' && (msg.recalledMemories?.length > 0 || msg.toolTrace?.length > 0) && (
@@ -183,6 +191,7 @@ export default function AIChatOverlay() {
             Recalling memories & thinking...
           </div>
         )}
+        <div ref={endRef} />
       </div>
 
       {/* Quick Prompts */}

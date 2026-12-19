@@ -1,150 +1,138 @@
-# Kuber-Saathi — Memory-Powered Financial Coach
+<div align="center">
 
-> Built for the **AI Agents That Learn Using Hindsight** Hackathon.  
-> Powered by **Hindsight Cloud** (persistent episodic memory: `retain`, `recall`, `reflect`), **Groq** (`openai/gpt-oss-120b` with tool-calling error handling & fallback), **React + Vite**, **Express + TypeScript**, and optional **Firebase Firestore**.
+# Kuber-Saathi
 
----
+**An AI financial coach that remembers how *you* spend — and adapts every nudge over time.**
 
-## Intention & Problem Statement
+Built for the **AI Agents That Learn Using Hindsight** Hackathon
 
-Most budgeting apps and AI finance chatbots are **stateless**. They record transactions in a table, then repeat the same generic advice every time you overspend: *"Set a budget and cook at home."*
+![Hindsight Cloud](https://img.shields.io/badge/Memory-Hindsight%20Cloud-4f46e5?style=for-the-badge)
+![Groq LLM](https://img.shields.io/badge/LLM-Groq%20gpt--oss--120b-10b981?style=for-the-badge)
+![React + Vite](https://img.shields.io/badge/Frontend-React%20%2B%20Vite-2563eb?style=for-the-badge)
+![Express + TypeScript](https://img.shields.io/badge/Backend-Express%20%2B%20TS-0f172a?style=for-the-badge)
 
-That fails in the real world because **overspending is behavioral, not just mathematical**:
-- People overspend due to **specific recurring triggers** (late-night orders after stressful calls, payday weekend flash sales, afternoon snack habits).
-- People react differently to **coaching tone** (strict guilt-tripping warnings make some users ignore notifications entirely, while short Hinglish reminders tied to a personal goal actually make them pause).
-- People use **personal merchant labels** (*"Mummy Meds"* means essential family health care, never discretionary shopping).
-
-**Kuber-Saathi's intention** is to replace forgetful expense trackers with a **financial conscience that learns you over time** — remembering your triggers, respecting your preferred tone, adapting from whether you followed or ignored past nudges, and protecting your **Crisis Days Covered (DDSB)** safety runway.
-
-### The Learning Curve (Why Memory Is Central)
-- **Interaction 1 (Stateless / No Memory):** *"Try setting a modest budget for late-night meals and stick to it."*
-- **Interaction 5 (Early Memory):** Remembers your top goals (**Emergency Fund**, **Credit Card Debt**) and learned merchant aliases (*"Mummy Meds"* → Health/Needs).
-- **Interaction 20 (Mature Hindsight Memory):** Recognizes the exact trigger (*late-night Zomato after a stressful work call*), remembers that *strict warnings failed* while *goal-anchored Hinglish worked* (e.g., delaying ₹850 Zomato for ₹220 dal-khichdi), and calibrates interventions from past `Followed` / `Delayed` / `Ignored` feedback.
+</div>
 
 ---
 
-## Why Hindsight Memory Is the Star
+## The Intention (Why This Exists)
 
-Stateless finance bots give everyone the same generic line (*"Try to spend less on food delivery"*).  
-**Kuber-Saathi remembers how *you* behave over weeks** and adapts every intervention:
+Most budgeting apps and chatbots are **stateless** — they log your expenses and repeat the same forgettable line: *"Set a budget and spend less."*
 
-| Capability | Hindsight Verb | How Kuber-Saathi Uses It |
-|---|---|---|
-| **Store episodes & corrections** | `retain` / `retainBatch` | Saves logged transactions, merchant aliases (e.g., *"Mummy Meds"* → Health/Needs), explicit tone preferences, spending triggers, and nudge reactions (`Followed` / `Delayed` / `Ignored`). |
-| **Retrieve relevant context** | `recall` | Before `DataScribe` categorizes, before `CoachGuardian` nudges, before `WealthGrowth` suggests a saving option, and inside `Saathi Coach` chat. |
-| **Synthesize evolving habits** | `reflect` | Reasons across weeks of history to identify what triggers late-night/payday impulse spending and which coaching style + goal anchor actually works. |
+Real overspending is **behavioral**:
+- **Specific triggers** — late-night Zomato after stressful calls, payday weekend flash sales, weekday snack habits.
+- **Tone matters** — strict guilt-tripping warnings get ignored; warm, goal-anchored Hinglish reminders actually make users pause.
+- **Personal labels** — *"Mummy Meds"* means essential family health care, never discretionary shopping.
 
-Each user gets an isolated memory bank (`kuber-saathi-user-123` by default), configured with domain-specific `retainMission`, `observationsMission`, and `reflectMission`.
+**Kuber-Saathi's goal** is simple: act as a **financial conscience with persistent memory** that learns your habits, remembers what worked (and what didn't), and protects your **Crisis Days Covered (DDSB)** safety buffer.
+
+| Stage | What the Agent Says |
+|---|---|
+| **Day 1 (No Memory)** | *"Late-night food orders add up quickly. Try setting a modest budget."* |
+| **Week 1 (Early Memory)** | Knows your goals (**Emergency Fund**, **Credit Card Debt**) and merchant aliases (*"Mummy Meds"* → Health/Needs). |
+| **Week 4 (Hindsight Memory)** | Recognizes the exact stressful-call Zomato trigger, recalls that strict warnings failed while dal-khichdi goal-anchoring worked, and learns from every **Followed / Delayed / Ignored** tap. |
 
 ---
 
-## Architecture
+## App Screenshots
 
-```text
-React + Vite Frontend (:5173)
-  ├── Dashboard (DDSB Safety Dial, Goals, Spending Mix, Live Nudge Feedback)
-  ├── Memory Lab (/memory) — 60-Second Before vs. After Demo + Memory Inspector
-  └── Saathi Coach Chat Overlay (Groq tool-calling + live Hindsight recall/retain/reflect badges)
-          │  REST + SSE (/api/agent/events)
-          ▼
-Express + TypeScript Backend (:3001)
-  ├── DataScribe Agent    → recalls merchant aliases → Groq JSON extraction → retains tx
-  ├── RiskArchitect Agent → computes DDSB & Impulse Probability (Pi) → emits SSE + Risk Alerts
-  ├── CoachGuardian Agent → recalls + reflects via Hindsight → adaptive Hinglish nudge + word-boundary safety gate
-  ├── WealthGrowth Agent  → recalls investment preference → conservative round-up suggestion
-  ├── hindsightService    → @vectorize-io/hindsight-client (Hindsight Cloud)
-  ├── groqService         → Groq API (openai/gpt-oss-120b, fallback openai/gpt-oss-20b, tool-call error handling)
-  └── profileService      → Firestore (optional) with unified in-memory fallback
+### Before vs. After: Hindsight Memory in Action (`/memory`)
+*Same transaction, same Groq model — stateless generic tip on the left vs. memory-grounded Hinglish intervention + Hindsight Reflect synthesis on the right.*
+
+![Memory Lab Before vs After](docs/screenshots/02-memory-lab-comparison.png)
+
+### Dashboard & Live Saathi Coach
+
+| Dashboard (DDSB Dial, Goals, Spending Mix) | Saathi Coach Chat (Live Memory Recall & Tools) |
+|---|---|
+| ![Dashboard](docs/screenshots/01-dashboard.png) | ![Saathi Coach Chat](docs/screenshots/04-saathi-coach-chat.png) |
+
+### Memory Bank Inspector & Spending Analysis
+
+| Retain / Recall / Reflect + Stored Memory Bank | Spending Analysis |
+|---|---|
+| ![Memory Bank](docs/screenshots/03-memory-lab-bank.png) | ![Spending Analysis](docs/screenshots/05-spending-analysis.png) |
+
+---
+
+## How It Works (Simple Workflow)
+
+```mermaid
+flowchart LR
+    U["Spend Logged<br/>(Voice / Text / Modal)"] --> DS["DataScribe<br/>(Extract + Aliases)"]
+    HS[("Hindsight Cloud<br/>kuber-saathi-user-123")] -. "recall aliases" .-> DS
+    DS -- "retain transaction" --> HS
+    DS --> RA["RiskArchitect<br/>(DDSB & Risk)"]
+    RA --> CG["CoachGuardian<br/>(Adaptive Hinglish Nudge)"]
+    HS -. "recall + reflect" .-> CG
+    CG --> FB{"Followed / Delayed / Ignored"}
+    FB -- "retain outcome" --> HS
 ```
+
+> See all 4 visual workflows (Learning Loop, Before vs. After Sequence, Agent Orchestra Architecture, and Circuit Breaker Decision Flow) in **[docs/WORKFLOWS.md](docs/WORKFLOWS.md)**.  
+> Automated CI checks live in **[.github/workflows/ci.yml](.github/workflows/ci.yml)**.
+
+---
+
+## How Hindsight Cloud Is Used
+
+Each user gets an isolated memory bank (`kuber-saathi-user-123`) configured with custom `retainMission`, `observationsMission`, and `reflectMission`:
+
+| Verb | Where It Fires |
+|---|---|
+| **`retain` / `retainBatch`** | Logs every transaction, merchant alias rule, user tone preference, and nudge outcome (`Followed` / `Delayed` / `Ignored`). |
+| **`recall`** | Fetches relevant memories before `DataScribe` categorizes, before `CoachGuardian` nudges, before `WealthGrowth` suggests investments, and inside `Saathi Coach` chat. |
+| **`reflect`** | Synthesizes weeks of facts into concise trigger/tone insights (displayed directly in Memory Lab and fed into `CoachGuardian`). |
+
+---
+
+## 60-Second Demo Script
+
+1. Open **`/memory` (Memory Lab)** and confirm **Hindsight Cloud: CONNECTED** (`60+` consolidated memories).
+2. Click **Run Before vs. After** on *11:15 PM Zomato (₹720)* — compare the generic tip vs. the personalized Hinglish nudge grounded in past episodes.
+3. Click **Followed / Delayed / Ignored** to close the learning loop — the outcome is retained into Hindsight Cloud live.
+4. Open **Saathi Coach** (bottom-right) and ask *"What triggers my late-night spending?"* or say *"Remember: BigBasket counts as essential Groceries."*
+5. Switch to **Dashboard (`/`)** and log *"Paid 450 at Mummy Meds"* — `DataScribe` recalls the alias and categorizes it as **Health / Needs** automatically.
 
 ---
 
 ## Quick Start
 
-### 1. Backend Setup
 ```bash
+# 1. Backend
 cd backend
 npm install
-cp .env.example .env
-```
-Fill in `backend/.env`:
-- `HINDSIGHT_API_URL=https://api.hindsight.vectorize.io`
-- `HINDSIGHT_API_KEY=<your hsk_... key>`
-- `GROQ_API_KEY=<your gsk_... key>`
-- *(Optional)* Place your Firebase Admin SDK key at `backend/secrets/firebase-adminsdk.json` or set `GOOGLE_APPLICATION_CREDENTIALS`. Do **not** commit secrets.
+cp .env.example .env      # add HINDSIGHT_API_KEY & GROQ_API_KEY
+npm run seed:hindsight    # seeds 12 realistic 4-week episodic memories
+npm run dev               # runs on http://localhost:3001
 
-### 2. Seed Realistic 4-Week Demo Memory
-```bash
-cd backend
-npm run seed:hindsight
-```
-This populates bank `kuber-saathi-user-123` with 12 realistic episodic memories for **Aditi Sharma** (late-night Zomato stress orders, ignored strict warnings vs. followed goal-anchored Hinglish nudges, payday Myntra spike, coffee streak wins, merchant aliases, and Emergency Fund / Debt goals).
-
-*(Optional: `npm run seed:db` seeds the matching unified profile to Firestore.)*
-
-### 3. Run Backend & Frontend
-```bash
-# Terminal 1
-cd backend
-npm run dev
-
-# Terminal 2 (repo root)
+# 2. Frontend (new terminal at repo root)
 npm install
-npm run dev
+npm run dev               # runs on http://localhost:5173
 ```
+
+*(Optional)* Mount a Firebase Admin SDK key at `backend/secrets/firebase-adminsdk.json` and run `npm run seed:db` to sync Firestore; without it, `profileService` automatically uses an in-memory fallback.
 
 ---
 
-## 60-Second Hackathon Demo Flow
-
-1. Open **`/memory` (Memory Lab)** from the sidebar (or click **Before vs. After Demo** on the Dashboard).
-2. Confirm **Hindsight Cloud: CONNECTED** and seeded memories are listed under `kuber-saathi-user-123`.
-3. Select **11:15 PM Zomato (₹720)** or **Payday Myntra Sale (₹3,499)** and click **Run Before vs. After**.
-   - **Left:** Generic stateless advice (`0 memories used`).
-   - **Right:** Adaptive Hinglish nudge grounded in recalled episodes + Hindsight `reflect` synthesis.
-4. Click **Followed / Delayed / Ignored** to close the learning loop — Kuber-Saathi updates `nudgeWeight` and retains the outcome straight into Hindsight Cloud.
-5. Open **Saathi Coach** (bottom-right chat) and say: *"Remember: BigBasket counts as essential groceries"* — watch the `retain_memory` tool badge fire live and appear in Memory Lab!
-
----
-
-## Key Backend API Endpoints
+## Key API Endpoints
 
 | Endpoint | Purpose |
 |---|---|
-| `GET /health` & `GET /api/health` | Status for Express, Groq, Hindsight Cloud, and Firestore |
-| `GET /api/profile/:userId` | Unified user profile (`liquidSavings`, `shortTermDebt`, `avgDailyEssential`, `goals`, `spendingMix`) |
-| `POST /api/evaluate-spend` | Pre-spend intervention using Hindsight `recall` + Groq + DDSB circuit breaker |
-| `POST /api/agent/process-text` | `DataScribe` extraction (recalls merchant aliases, retains new transaction) |
+| `GET /api/health` | Status for Express, Groq, Hindsight Cloud, and Firestore |
+| `POST /api/memory/compare` | Side-by-side stateless vs. Hindsight-grounded comparison |
+| `POST /api/memory/retain` · `recall` · `reflect` | Direct Hindsight Cloud operations |
+| `GET /api/memory/list` · `POST /api/memory/seed` | Browse bank memories & seed 4-week Aditi dataset |
+| `POST /api/agent/process-text` | `DataScribe` extraction (recalls aliases + retains tx) |
 | `POST /api/agent/chat` | Tool-calling coach chat (`recall_memories`, `retain_memory`, `reflect_on_habits`) |
-| `POST /api/agent/feedback` | Records `Followed` / `Delayed` / `Ignored` reaction into Hindsight & recalibrates `nudgeWeight` |
-| `POST /api/agent/test-risk` | Triggers `CoachGuardian` nudge generation for demo testing |
-| `GET /api/memory/status` | Hindsight Cloud connectivity + bank memory count |
-| `GET /api/memory/list` | Lists/filters stored memories in Hindsight Cloud |
-| `POST /api/memory/retain` | Stores a new fact/preference/rule in Hindsight |
-| `POST /api/memory/recall` | Runs a natural-language recall query |
-| `POST /api/memory/reflect` | Runs Hindsight `reflect` synthesis |
-| `POST /api/memory/compare` | Runs stateless vs. Hindsight-backed comparison on the same spend |
-| `POST /api/memory/seed` | Seeds the 4-week Aditi Sharma dataset into Hindsight |
-| `GET /api/agent/events` | SSE stream (`TRANSACTION_PROCESSED`, `DDSB_UPDATED`, `RISK_ALERT`, `AGENT_NUDGE`, `GROWTH_OPPORTUNITY`, `MEMORY_UPDATED`) |
+| `POST /api/evaluate-spend` | Pre-spend intervention with circuit breaker & Hindsight recall |
+| `POST /api/agent/feedback` | Retains `Followed` / `Delayed` / `Ignored` & recalibrates `nudgeWeight` |
+| `GET /api/agent/events` | Real-time SSE event stream |
 
 ---
 
-## Deployment (Vercel Frontend + Render Backend)
+## Deployment
 
-- **Frontend (`/` → Vercel):** Configured via [vercel.json](vercel.json) (`vite`, output `dist/`, SPA rewrite for `/memory` and other routes). Set environment variable:
-  - `VITE_API_URL=https://<your-backend-url>`
-- **Backend (`/backend` → Render / Railway / Fly.io):** Configured via [render.yaml](render.yaml) and [backend/Dockerfile](backend/Dockerfile) so persistent SSE (`/api/agent/events`) stays open. Set environment variables:
-  - `PORT=3001`
-  - `HINDSIGHT_API_URL=https://api.hindsight.vectorize.io`
-  - `HINDSIGHT_API_KEY=<your hsk_... key>`
-  - `HINDSIGHT_BANK_PREFIX=kuber-saathi`
-  - `GROQ_API_KEY=<your gsk_... key>`
-  - `GROQ_MODEL=openai/gpt-oss-120b`
-  - *(Optional)* Mount `firebase-adminsdk.json` as a secret file and set `GOOGLE_APPLICATION_CREDENTIALS`; without it, `profileService` uses an automatic in-memory fallback.
-
----
-
-## Notes
-- `backend/prisma/schema.prisma` is a legacy draft from an earlier Postgres experiment; active persistence uses **Hindsight Cloud** (agent memory) and **Firebase Firestore** (optional app profile store with in-memory fallback).
-- Required external hackathon checklist: download/use **Band AI desktop** (`https://www.band.ai`), record your demo video, and submit the content deliverables.
-- If `backend/.env` or `firebase-adminsdk.json` were ever pushed to a remote repository previously, **rotate those credentials** before making the repo public.
+- **Frontend (`/` → Vercel):** Configured with [vercel.json](vercel.json) (Vite SPA rewrite). Set `VITE_API_URL=https://<your-backend-url>`.
+- **Backend (`/backend` → Render / Railway / Fly.io):** Configured with [render.yaml](render.yaml) and [backend/Dockerfile](backend/Dockerfile) so persistent SSE stays open. Set `HINDSIGHT_API_URL`, `HINDSIGHT_API_KEY`, `GROQ_API_KEY`, `GROQ_MODEL`, and `PORT` in the host's environment settings.
+- **Security:** Never commit `.env` or `firebase-adminsdk.json`. `.gitignore` excludes all secret files.

@@ -25,13 +25,14 @@ export default function SafetyDial({ ddsb }) {
   };
 
   return (
-    <div className="card" style={{ 
+    <div style={{ 
       display: 'flex', 
       flexDirection: 'column', 
       alignItems: 'center', 
       justifyContent: 'center', 
       position: 'relative',
-      height: '300px'
+      height: '260px',
+      width: '100%'
     }}>
       <h3 style={{ fontSize: '18px', marginBottom: '10px', color: 'var(--text-secondary)' }}>Safety Shield</h3>
       
