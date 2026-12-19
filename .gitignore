@@ -22,6 +22,10 @@ backend/secrets/
 *firebase-adminsdk*.json
 google-services.json
 
+# Local content drafts (do not push to GitHub)
+article.md
+docs/content/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

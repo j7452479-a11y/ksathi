@@ -53,6 +53,11 @@ Real overspending is **behavioral**:
 |---|---|
 | ![Memory Bank](docs/screenshots/03-memory-lab-bank.png) | ![Spending Analysis](docs/screenshots/05-spending-analysis.png) |
 
+### Development Workspace (Band AI Desktop)
+*Built and coordinated using Band AI desktop (`k(sathi` room with `Express Lead`, `Express Author`, and `Express Reviewer`).*
+
+![Band AI Desktop Workspace](docs/screenshots/band-ai-workspace.png)
+
 ---
 
 ## How It Works (Simple Workflow)
