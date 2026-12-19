@@ -1,104 +1,130 @@
 import { Outlet, NavLink, useLocation } from 'react-router-dom';
-import { Home, Target, Users, BarChart2, Settings, TrendingUp, BrainCircuit } from 'lucide-react';
+import {
+  LayoutGrid,
+  Brain,
+  Target,
+  Users,
+  BarChart2,
+  Settings,
+  TrendingUp,
+} from 'lucide-react';
 import AIChatOverlay from './AIChatOverlay';
 import { useAgent } from '../hooks/useAgent';
+import { useUser } from '../hooks/useUser';
 
 const PAGE_TITLES = {
   '/': 'Dashboard',
-  '/memory': 'Hindsight Memory Lab',
-  '/goals': 'Financial Goals',
-  '/family': 'Family Tracking',
-  '/analysis': 'Spending Analysis',
+  '/memory': 'Memory Lab',
+  '/goals': 'Goals',
+  '/analysis': 'Analysis',
   '/investments': 'Investments',
+  '/family': 'Family',
   '/settings': 'Settings',
 };
 
 export default function Layout() {
   const location = useLocation();
   const { hindsightStatus } = useAgent();
+  const { state } = useUser();
   const pageTitle = PAGE_TITLES[location.pathname] || 'Kuber-Saathi';
+  const firstName = state.user?.name?.split(' ')[0] || 'Aditi';
+  const initials = (state.user?.name || 'Aditi Sharma')
+    .split(' ')
+    .map((p) => p[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
+  const memCount = hindsightStatus?.memoryCount ?? 0;
 
   return (
-    <div style={{ display: 'flex', minHeight: '100vh' }}>
-      <aside
-        style={{
-          width: 'var(--sidebar-width)',
-          background: 'var(--bg-sidebar)',
-          borderRight: '1px solid #e2e8f0',
-          padding: '24px 18px',
-          display: 'flex',
-          flexDirection: 'column',
-          flexShrink: 0,
-        }}
-      >
-        <div style={{ marginBottom: '32px', display: 'flex', alignItems: 'center', gap: '10px', padding: '0 8px' }}>
-          <div className="w-9 h-9 bg-gradient-to-br from-blue-600 to-indigo-600 rounded-xl flex items-center justify-center text-white font-bold shadow-md">
-            K
+    <div className="flex min-h-screen bg-[#f8fafc] text-slate-900">
+      {/* Sidebar */}
+      <aside className="w-[248px] bg-white border-r border-slate-200/90 flex flex-col shrink-0 sticky top-0 h-screen">
+        {/* Brand */}
+        <div className="px-5 h-16 flex items-center gap-3 border-b border-slate-100">
+          <div className="w-9 h-9 rounded-xl bg-emerald-600 text-white font-extrabold text-sm flex items-center justify-center shadow-sm">
+            KS
           </div>
           <div>
-            <h1 style={{ fontSize: '18px', fontWeight: '700', color: '#0f172a', lineHeight: 1.1 }}>Kuber-Saathi</h1>
-            <p className="text-[10px] font-semibold text-indigo-600 uppercase tracking-wider">Hindsight Agent</p>
+            <div className="text-[15px] font-bold text-slate-900 leading-tight">Kuber-Saathi</div>
+            <div className="text-[11px] font-semibold text-emerald-600 leading-tight">Hindsight AI Coach</div>
           </div>
         </div>
 
-        <nav style={{ display: 'flex', flexDirection: 'column', gap: '6px', flex: 1 }}>
-          <NavItem icon={<Home size={18} />} label="Dashboard" to="/" end />
-          <NavItem icon={<BrainCircuit size={18} />} label="Memory Lab" to="/memory" badge="LIVE" />
-          <NavItem icon={<Target size={18} />} label="Goals" to="/goals" />
-          <NavItem icon={<BarChart2 size={18} />} label="Analysis" to="/analysis" />
-          <NavItem icon={<TrendingUp size={18} />} label="Investments" to="/investments" />
-          <NavItem icon={<Users size={18} />} label="Family" to="/family" />
-          <div style={{ flex: 1 }}></div>
-          <NavItem icon={<Settings size={18} />} label="Settings" to="/settings" />
+        {/* Navigation */}
+        <nav className="flex-1 px-3 py-4 flex flex-col gap-1 overflow-y-auto">
+          <NavItem icon={<LayoutGrid size={17} />} label="Dashboard" to="/" end />
+          <NavItem icon={<Brain size={17} />} label="Memory Lab" to="/memory" badge="LIVE" />
+          <NavItem icon={<Target size={17} />} label="Goals" to="/goals" />
+          <NavItem icon={<BarChart2 size={17} />} label="Analysis" to="/analysis" />
+          <NavItem icon={<TrendingUp size={17} />} label="Investments" to="/investments" />
+          <NavItem icon={<Users size={17} />} label="Family" to="/family" />
+          <NavItem icon={<Settings size={17} />} label="Settings" to="/settings" />
         </nav>
 
-        <div className="mt-6 p-3 rounded-xl bg-slate-50 border border-slate-200">
-          <div className="flex items-center gap-2">
-            <span
-              style={{
-                width: '8px',
-                height: '8px',
-                borderRadius: '9999px',
-                display: 'inline-block',
-                backgroundColor: hindsightStatus?.connected ? '#10b981' : '#f59e0b',
-              }}
-            ></span>
-            <span className="text-xs font-semibold text-slate-700">
-              {hindsightStatus?.connected ? 'Hindsight Cloud' : 'Memory Offline'}
-            </span>
+        {/* Bottom Hindsight Cloud status pill */}
+        <div className="p-3.5 border-t border-slate-100">
+          <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-3">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <span
+                  style={{
+                    width: '8px',
+                    height: '8px',
+                    borderRadius: '9999px',
+                    display: 'inline-block',
+                    backgroundColor: hindsightStatus?.connected ? '#10b981' : '#f59e0b',
+                    flexShrink: 0,
+                  }}
+                />
+                <span className="text-xs font-semibold text-slate-800 truncate">
+                  {hindsightStatus?.connected ? 'Hindsight Cloud' : 'Memory Offline'}
+                </span>
+              </div>
+              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-700 shrink-0">
+                {memCount}
+              </span>
+            </div>
+            <p className="text-[11px] text-slate-500 mt-1.5 truncate">
+              {hindsightStatus?.connected
+                ? `${memCount} memories synced`
+                : hindsightStatus?.error || 'Start backend on :3001'}
+            </p>
           </div>
-          <p className="text-[11px] text-slate-500 mt-1 truncate">
-            {hindsightStatus?.connected
-              ? `${hindsightStatus.memoryCount ?? 0} memories synced`
-              : hindsightStatus?.error || 'Start backend on :3001'}
-          </p>
         </div>
       </aside>
 
-      <main style={{ flex: 1, padding: '24px 28px', background: 'var(--bg-app)', minWidth: 0 }}>
-        <header
-          style={{
-            height: '56px',
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            marginBottom: '16px',
-          }}
-        >
-          <h2 style={{ fontSize: '22px', fontWeight: 700, color: '#0f172a' }}>{pageTitle}</h2>
-          <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
-            <span className="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
-              <BrainCircuit size={14} />
-              Bank: {hindsightStatus?.bankId || 'kuber-saathi-user-123'}
+      {/* Main Content */}
+      <div className="flex-1 flex flex-col min-w-0">
+        <header className="h-16 bg-white border-b border-slate-200/90 px-7 flex items-center justify-between sticky top-0 z-30">
+          <h1 className="text-xl font-bold text-slate-900 tracking-tight">{pageTitle}</h1>
+          <div className="flex items-center gap-3">
+            <span className="hidden md:inline-flex items-center gap-2 text-xs font-medium px-3 py-1.5 rounded-full bg-slate-50 text-slate-700 border border-slate-200">
+              <span
+                style={{
+                  width: '7px',
+                  height: '7px',
+                  borderRadius: '9999px',
+                  display: 'inline-block',
+                  backgroundColor: hindsightStatus?.connected ? '#10b981' : '#f59e0b',
+                }}
+              />
+              Bank: <strong className="font-mono text-[11px]">{hindsightStatus?.bankId || 'kuber-saathi-user-123'}</strong>
             </span>
-            <div className="w-9 h-9 bg-blue-100 text-blue-700 font-bold text-sm rounded-full flex items-center justify-center border border-blue-200">
-              AS
+            <div className="flex items-center gap-2 pl-1 pr-3 py-1 rounded-full border border-slate-200 bg-white">
+              <div className="w-7 h-7 rounded-full bg-emerald-600 text-white text-xs font-bold flex items-center justify-center">
+                {initials}
+              </div>
+              <span className="text-xs font-semibold text-slate-800">{firstName}</span>
             </div>
           </div>
         </header>
-        <Outlet />
+
+        <main className="flex-1 p-6 lg:p-7 max-w-[1380px] w-full mx-auto">
+          <Outlet />
+        </main>
         <AIChatOverlay />
-      </main>
+      </div>
     </div>
   );
 }
@@ -108,26 +134,20 @@ function NavItem({ icon, label, to, end, badge }) {
     <NavLink
       to={to}
       end={end}
-      style={({ isActive }) => ({
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        gap: '10px',
-        padding: '10px 14px',
-        borderRadius: '10px',
-        background: isActive ? '#2563eb' : 'transparent',
-        color: isActive ? 'white' : '#475569',
-        cursor: 'pointer',
-        textDecoration: 'none',
-        fontSize: '14px',
-      })}
+      className={({ isActive }) =>
+        `flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl text-[13.5px] transition-colors ${
+          isActive
+            ? 'bg-emerald-50 text-emerald-700 font-semibold'
+            : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium'
+        }`
+      }
     >
-      <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+      <span className="flex items-center gap-2.5">
         {icon}
-        <span style={{ fontWeight: 500 }}>{label}</span>
+        <span>{label}</span>
       </span>
       {badge && (
-        <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700">
+        <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-emerald-500 text-white tracking-wide">
           {badge}
         </span>
       )}

@@ -7,33 +7,29 @@ export default function VoiceInputButton({ onSpeechResult }) {
 
   const startListening = () => {
     if (!('webkitSpeechRecognition' in window)) {
-      toast.error("Voice input not supported in this browser.");
+      toast.error('Voice input not supported in this browser.');
       return;
     }
 
     const recognition = new window.webkitSpeechRecognition();
     recognition.continuous = false;
-    recognition.lang = 'hi-IN'; // Defaulting to Hindi/Hinglish context
+    recognition.lang = 'hi-IN';
     recognition.interimResults = false;
 
     recognition.onstart = () => {
       setIsListening(true);
-      toast("Listening...", { icon: '🎙️' });
+      toast('Listening...', { icon: '🎙️' });
     };
 
     recognition.onresult = (event) => {
       const transcript = event.results[0][0].transcript;
-      console.log("Hypothesis:", transcript);
-      // Mock parsing logic or call Gemini here later
-      // For MVP, we pass the raw text
       onSpeechResult(transcript);
       setIsListening(false);
     };
 
-    recognition.onerror = (event) => {
-      console.error(event.error);
+    recognition.onerror = () => {
       setIsListening(false);
-      toast.error("Did not catch that. Try again.");
+      toast.error('Did not catch that. Try again.');
     };
 
     recognition.onend = () => {
@@ -44,26 +40,17 @@ export default function VoiceInputButton({ onSpeechResult }) {
   };
 
   return (
-    <button 
+    <button
       onClick={startListening}
-      className={isListening ? "pulse-animation" : ""}
-      style={{
-        background: isListening ? '#ef4444' : 'var(--primary)',
-        color: 'white',
-        width: '60px',
-        height: '60px',
-        borderRadius: '50%',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        boxShadow: '0 4px 15px rgba(0,0,0,0.2)',
-        border: 'none',
-        cursor: 'pointer',
-        transition: 'all 0.2s ease',
-        transform: isListening ? 'scale(1.1)' : 'scale(1)'
-      }}
+      aria-label="Voice spend logging"
+      title="Voice spend logging (Hinglish)"
+      className={`w-12 h-12 rounded-full flex items-center justify-center shadow-lg border transition-all ${
+        isListening
+          ? 'bg-rose-500 text-white border-rose-500 pulse-animation scale-110'
+          : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+      }`}
     >
-      <Mic size={28} />
+      <Mic size={19} />
     </button>
   );
 }

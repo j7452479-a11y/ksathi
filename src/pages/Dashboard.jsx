@@ -1,6 +1,16 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Sparkles, Plus, ArrowRight, Wallet, TrendingUp, BrainCircuit, CheckCircle2, Clock, XCircle } from 'lucide-react';
+import {
+  Sparkles,
+  Plus,
+  MessageSquare,
+  TrendingUp,
+  CheckCircle2,
+  Clock,
+  XCircle,
+  ArrowRight,
+  Brain,
+} from 'lucide-react';
 import { useUser } from '../hooks/useUser';
 import { useAgent } from '../hooks/useAgent';
 import AgentStatusWidget from '../components/AgentStatusWidget';
@@ -13,22 +23,41 @@ import LogSpendModal from '../components/LogSpendModal';
 export default function Dashboard() {
   const navigate = useNavigate();
   const { state, addTransaction } = useUser();
-  const { processText, growthSuggestion, latestNudge, submitNudgeFeedback, hindsightStatus, setChatOpen } = useAgent();
+  const {
+    processText,
+    growthSuggestion,
+    latestNudge,
+    submitNudgeFeedback,
+    hindsightStatus,
+    setChatOpen,
+  } = useAgent();
   const { data, loading } = state;
   const [isLogSpendOpen, setIsLogSpendOpen] = useState(false);
   const [voiceData, setVoiceData] = useState({});
 
   if (loading || !data) {
-    return <div className="p-8 text-center text-text-secondary">Loading Dashboard...</div>;
+    return <div className="p-8 text-center text-slate-500">Loading Dashboard...</div>;
   }
 
+  const firstName = (data.name || state.user?.name || 'Aditi').split(' ')[0];
   const ddsb = Math.max(
     0,
-    Math.floor((Number(data.liquidSavings || 0) - Number(data.shortTermDebt || 0)) / Math.max(1, Number(data.avgDailyEssential || 1)))
+    Math.floor(
+      (Number(data.liquidSavings || 0) - Number(data.shortTermDebt || 0)) /
+        Math.max(1, Number(data.avgDailyEssential || 1))
+    )
   );
+  const memCount = hindsightStatus?.memoryCount ?? 0;
+  const nudgeWeight = Number(data.nudgeWeight ?? 0.55).toFixed(2);
+  const primaryGoal = data.goals?.[0] || { name: 'Emergency Fund', target: 50000, current: 22000 };
+  const lastTx = data.recentTransactions?.[0];
+  const impactPct = lastTx ? ((Number(lastTx.amount || 0) / Math.max(1, primaryGoal.target)) * 100).toFixed(2) : '0.00';
 
-  const primaryGoal = data.goals?.[0];
-  const goalPct = primaryGoal ? Math.min(100, Math.round((primaryGoal.current / Math.max(1, primaryGoal.target)) * 100)) : 0;
+  const heroSubtext =
+    latestNudge?.message ||
+    (lastTx
+      ? `${firstName}, latest logged spend was ₹${Number(lastTx.amount).toLocaleString('en-IN')} at ${lastTx.merchant} (${impactPct}% of ${primaryGoal.name}) — Hindsight is watching your triggers.`
+      : `${primaryGoal.name} is at ₹${primaryGoal.current.toLocaleString('en-IN')} / ₹${primaryGoal.target.toLocaleString('en-IN')}.`);
 
   const handleVoiceInput = async (text) => {
     const parsed = await processText(text);
@@ -38,48 +67,44 @@ export default function Dashboard() {
     }
   };
 
+  const feedbackTarget = latestNudge || {
+    message: heroSubtext,
+    merchant: lastTx?.merchant || 'Zomato',
+    category: lastTx?.category || 'Food & Dining',
+    amount: lastTx?.amount || 680,
+  };
+
   return (
-    <div className="flex-1 w-full max-w-7xl mx-auto flex flex-col gap-6 pb-20 font-display text-text-main relative">
+    <div className="flex flex-col gap-5 pb-20">
       <AgentStatusWidget />
 
-      {/* Hero Insight & Hindsight CTA */}
-      <div className="bg-gradient-to-r from-blue-600 to-indigo-700 rounded-2xl p-6 sm:p-7 text-white shadow-lg shadow-blue-500/20 relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full -translate-y-32 translate-x-16 blur-3xl"></div>
-        <div className="absolute bottom-0 left-0 w-48 h-48 bg-blue-500/20 rounded-full translate-y-24 -translate-x-12 blur-2xl"></div>
-
-        <div className="relative z-10 flex flex-col md:flex-row gap-5 items-start md:items-center justify-between">
-          <div className="flex gap-4 items-start max-w-2xl">
-            <div className="bg-white/20 backdrop-blur-md p-3 rounded-xl border border-white/15 hidden sm:block">
-              <Sparkles className="text-yellow-300" size={24} />
-            </div>
-            <div>
-              <div className="flex flex-wrap items-center gap-2 mb-1">
-                <h3 className="text-base font-bold text-blue-50">Kuber-Saathi Insight</h3>
-                <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/15 text-emerald-200 border border-white/15">
-                  <BrainCircuit size={11} />
-                  {hindsightStatus?.connected ? `${hindsightStatus.memoryCount ?? 0} Hindsight memories` : 'Memory sync ready'}
-                </span>
-              </div>
-              <p className="text-base sm:text-lg font-medium leading-relaxed text-white">
-                {latestNudge?.message ||
-                  (primaryGoal
-                    ? `${primaryGoal.name} is ${goalPct}% funded (₹${primaryGoal.current.toLocaleString('en-IN')} / ₹${primaryGoal.target.toLocaleString('en-IN')}). Your DDSB safety buffer covers ${ddsb} days.`
-                    : `Your safety buffer currently covers ${ddsb} days of essential expenses.`)}
-              </p>
-            </div>
+      {/* Dark Navy + Emerald Hero Banner (Stitch signature card) */}
+      <section className="rounded-2xl bg-gradient-to-br from-[#0b1220] via-[#0f172a] to-[#0a2320] text-white p-6 lg:p-7 shadow-md relative overflow-hidden">
+        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+          <div className="max-w-2xl">
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/25 mb-3">
+              <Brain size={12} />
+              {memCount} Hindsight Memories Active · Nudge Weight {nudgeWeight}
+            </span>
+            <h2 className="text-2xl lg:text-[26px] font-bold tracking-tight leading-snug">
+              Namaste {firstName}, your safety cushion is at {ddsb} days.
+            </h2>
+            <p className="text-sm text-slate-300 mt-2 leading-relaxed">{heroSubtext}</p>
           </div>
 
-          <div className="flex flex-wrap gap-2.5 w-full md:w-auto">
+          <div className="flex flex-wrap gap-2.5 shrink-0">
             <button
               onClick={() => navigate('/memory')}
-              className="flex-1 md:flex-none bg-emerald-400 hover:bg-emerald-300 text-slate-950 px-4 py-2.5 rounded-xl text-xs font-bold shadow-md transition-all flex items-center justify-center gap-1.5"
+              className="px-4 py-2.5 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/15 text-white border border-white/15 flex items-center gap-1.5 transition-colors"
             >
-              <BrainCircuit size={15} /> Before vs. After Demo
+              <Sparkles size={14} className="text-emerald-300" />
+              Before vs. After Demo
             </button>
             <button
               onClick={() => setChatOpen(true)}
-              className="flex-1 md:flex-none bg-white text-blue-700 hover:bg-blue-50 px-4 py-2.5 rounded-xl text-xs font-bold shadow-md transition-all"
+              className="px-4 py-2.5 rounded-xl text-xs font-semibold bg-white hover:bg-slate-100 text-slate-900 border-0 flex items-center gap-1.5 transition-colors"
             >
+              <MessageSquare size={14} />
               Ask Coach
             </button>
             <button
@@ -87,146 +112,147 @@ export default function Dashboard() {
                 setVoiceData({});
                 setIsLogSpendOpen(true);
               }}
-              className="flex-1 md:flex-none bg-blue-800/50 hover:bg-blue-800/70 text-white border border-white/20 px-4 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5"
+              className="px-4 py-2.5 rounded-xl text-xs font-semibold bg-emerald-500 hover:bg-emerald-400 text-slate-950 border-0 flex items-center gap-1.5 transition-colors"
             >
-              <Plus size={16} /> Log Spend
+              <Plus size={15} />
+              Log Spend
             </button>
           </div>
         </div>
-      </div>
+      </section>
 
-      {/* Latest Memory-Backed Nudge Feedback Card */}
-      {latestNudge && (
-        <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      {/* Row 2: CoachGuardian Feedback + WealthGrowth Agent */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <div className="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between gap-4">
           <div>
-            <div className="flex items-center gap-2 mb-1">
-              <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-200 text-amber-900">
-                CoachGuardian Nudge
-              </span>
-              {latestNudge.usedMemory && (
-                <span className="text-[10px] font-semibold text-indigo-700 bg-indigo-100 px-2 py-0.5 rounded-full">
-                  {latestNudge.recalledMemories?.length || 0} Hindsight memories recalled
-                </span>
-              )}
+            <div className="text-[11px] font-bold uppercase tracking-wider text-rose-600 flex items-center gap-1.5 mb-2">
+              <Sparkles size={12} />
+              CoachGuardian Nudge Feedback
             </div>
-            <p className="text-sm text-slate-800">{latestNudge.message}</p>
+            <p className="text-sm font-medium text-slate-800 leading-relaxed">{feedbackTarget.message}</p>
+            <p className="text-xs text-slate-500 mt-2">
+              Impact:{' '}
+              <strong className="text-slate-700">
+                {((Number(feedbackTarget.amount || 0) / Math.max(1, primaryGoal.target)) * 100).toFixed(2)}%
+              </strong>{' '}
+              of ₹{primaryGoal.target.toLocaleString('en-IN')} {primaryGoal.name}
+            </p>
           </div>
-          <div className="flex flex-wrap gap-2 shrink-0">
-            <button
-              onClick={() => submitNudgeFeedback(latestNudge, 'Followed')}
-              className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-emerald-600 text-white flex items-center gap-1"
-            >
-              <CheckCircle2 size={13} /> Followed
-            </button>
-            <button
-              onClick={() => submitNudgeFeedback(latestNudge, 'Delayed')}
-              className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-amber-500 text-white flex items-center gap-1"
-            >
-              <Clock size={13} /> Delayed
-            </button>
-            <button
-              onClick={() => submitNudgeFeedback(latestNudge, 'Ignored')}
-              className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-rose-600 text-white flex items-center gap-1"
-            >
-              <XCircle size={13} /> Ignored
-            </button>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap gap-2">
+              <button
+                onClick={() => submitNudgeFeedback(feedbackTarget, 'Followed')}
+                className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white border-0 flex items-center gap-1.5"
+              >
+                <CheckCircle2 size={13} /> Followed
+              </button>
+              <button
+                onClick={() => submitNudgeFeedback(feedbackTarget, 'Delayed')}
+                className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 flex items-center gap-1.5"
+              >
+                <Clock size={13} /> Delayed
+              </button>
+              <button
+                onClick={() => submitNudgeFeedback(feedbackTarget, 'Ignored')}
+                className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 flex items-center gap-1.5"
+              >
+                <XCircle size={13} /> Ignored
+              </button>
+            </div>
+            <span className="text-[11px] text-slate-400">
+              Updates nudge weight &amp; adds a Hindsight memory
+            </span>
           </div>
         </div>
-      )}
 
-      {growthSuggestion && (
-        <div className="bg-emerald-50 border border-emerald-200 p-4 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="bg-emerald-100 p-2 rounded-full text-emerald-700">
-              <TrendingUp size={22} />
+        <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-5 flex flex-col justify-between gap-3">
+          <div>
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-700">
+                WealthGrowth Agent
+              </span>
+              <TrendingUp size={15} className="text-emerald-600" />
             </div>
-            <div>
-              <h4 className="font-bold text-emerald-900 text-sm">Growth Opportunity</h4>
-              <p className="text-xs text-emerald-800">{growthSuggestion.message}</p>
-            </div>
+            <h3 className="text-base font-bold text-slate-900">
+              {ddsb >= 15 ? 'Liquid Fund Micro-Topup Ready' : 'Digital Gold Round-up Ready'}
+            </h3>
+            <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">
+              {growthSuggestion?.message ||
+                `With ${ddsb} Crisis Days Covered, you can park a ₹200 Liquid Fund top-up to keep your ${primaryGoal.name} growing steadily.`}
+            </p>
           </div>
           <button
             onClick={() => navigate('/investments')}
-            className="bg-emerald-600 text-white px-4 py-2 rounded-lg text-xs font-bold shadow-sm hover:bg-emerald-700 shrink-0"
+            className="w-fit text-xs font-bold text-emerald-700 hover:text-emerald-800 bg-transparent border-0 flex items-center gap-1 p-0"
           >
-            View ₹{growthSuggestion.amount} Option
+            Explore Investments <ArrowRight size={13} />
           </button>
-        </div>
-      )}
-
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 flex flex-col gap-6">
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 flex flex-col items-center justify-center">
-            <SafetyDial ddsb={ddsb} />
-          </div>
-
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
-            <div className="flex justify-between items-center mb-5">
-              <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
-                <TrendingUp size={18} className="text-blue-600" /> Active Goals
-              </h3>
-              <button
-                onClick={() => navigate('/goals')}
-                className="text-blue-600 hover:underline text-xs font-bold bg-transparent"
-              >
-                + Manage Goals
-              </button>
-            </div>
-
-            <div className="space-y-4">
-              {data.goals.map((goal) => {
-                const pct = Math.min(100, Math.round((goal.current / Math.max(1, goal.target)) * 100));
-                return (
-                  <div key={goal.id}>
-                    <div className="flex justify-between text-sm mb-1.5">
-                      <span className="font-semibold text-slate-900">{goal.name}</span>
-                      <span className="text-slate-600 font-medium">
-                        ₹{goal.current.toLocaleString('en-IN')}{' '}
-                        <span className="text-xs text-slate-400">/ ₹{goal.target.toLocaleString('en-IN')}</span>
-                      </span>
-                    </div>
-                    <div className="h-2.5 bg-slate-100 rounded-full overflow-hidden">
-                      <div
-                        className="h-full rounded-full transition-all duration-700"
-                        style={{ width: `${pct}%`, background: goal.color || '#3b82f6' }}
-                      ></div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-
-        <div className="flex flex-col gap-6">
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
-            <div className="mb-3">
-              <h3 className="text-base font-bold text-slate-900">Spending Mix</h3>
-              <p className="text-xs text-slate-500">Needs, Wants & Investments (₹)</p>
-            </div>
-            <SpendingMixChart data={data.spendingMix} />
-          </div>
-
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 flex flex-col">
-            <div className="flex items-center justify-between mb-3">
-              <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
-                <Wallet size={17} className="text-emerald-600" /> Recent
-              </h3>
-              <button
-                onClick={() => navigate('/analysis')}
-                className="p-1 hover:bg-slate-100 rounded-full bg-transparent"
-                aria-label="Open spending analysis"
-              >
-                <ArrowRight size={17} className="text-slate-500" />
-              </button>
-            </div>
-            <RecentTransactions transactions={data.recentTransactions} onViewAll={() => navigate('/analysis')} />
-          </div>
         </div>
       </div>
 
-      {/* Shifted left (right-24) so it never overlaps AIChatOverlay at right-6 */}
-      <div className="fixed bottom-6 right-24 z-50" title="Voice spend logging (Hinglish)">
+      {/* Row 3: 3-Column KPI Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <SafetyDial
+            ddsb={ddsb}
+            liquidSavings={Number(data.liquidSavings || 0)}
+            shortTermDebt={Number(data.shortTermDebt || 0)}
+            avgDailyEssential={Number(data.avgDailyEssential || 1000)}
+            targetDays={Number(data.targetDays || 180)}
+          />
+        </div>
+
+        <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col">
+          <div className="flex items-center justify-between mb-5">
+            <h3 className="text-[15px] font-bold text-slate-900">Active Goals</h3>
+            <button
+              onClick={() => navigate('/goals')}
+              className="text-xs font-semibold text-emerald-600 hover:text-emerald-700 bg-transparent border-0"
+            >
+              + Manage Goals
+            </button>
+          </div>
+          <div className="flex flex-col gap-5 flex-1 justify-center">
+            {data.goals.map((goal) => {
+              const pct = Math.min(100, Math.round((goal.current / Math.max(1, goal.target)) * 100));
+              return (
+                <div key={goal.id}>
+                  <div className="flex items-center justify-between text-xs mb-1.5">
+                    <span className="font-semibold text-slate-900">{goal.name}</span>
+                    <span className="text-slate-500 font-medium">
+                      ₹{goal.current.toLocaleString('en-IN')} / ₹{goal.target.toLocaleString('en-IN')}
+                    </span>
+                  </div>
+                  <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
+                    <div
+                      className="h-full rounded-full transition-all duration-700"
+                      style={{ width: `${pct}%`, backgroundColor: goal.color || '#10b981' }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <SpendingMixChart data={data.spendingMix} />
+        </div>
+      </div>
+
+      {/* Row 4: Full-Width Recent Transactions */}
+      <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <RecentTransactions
+          transactions={data.recentTransactions}
+          onAddClick={() => {
+            setVoiceData({});
+            setIsLogSpendOpen(true);
+          }}
+        />
+      </div>
+
+      {/* Voice Mic shifted cleanly left of the emerald Chat button */}
+      <div className="fixed bottom-7 right-24 z-50">
         <VoiceInputButton onSpeechResult={handleVoiceInput} />
       </div>
 

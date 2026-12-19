@@ -146,7 +146,7 @@ export default function LogSpendModal({ onClose, onAdd, initialData = {} }) {
             </button>
             <button
               type="submit"
-              className="flex-[2] bg-primary hover:bg-primary-hover text-white py-2.5 rounded-xl font-semibold shadow-lg shadow-blue-500/25 active:scale-[0.98] transition-all"
+              className="flex-[2] bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl font-semibold shadow-sm active:scale-[0.98] transition-all border-0"
             >
               Save Transaction
             </button>

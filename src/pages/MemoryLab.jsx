@@ -1,16 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import {
-  BrainCircuit,
+  Brain,
   RefreshCw,
   Sparkles,
   Database,
   Search,
-  PlusCircle,
   CheckCircle2,
   Clock,
   XCircle,
-  ArrowRightLeft,
   Lightbulb,
 } from 'lucide-react';
 import { apiService } from '../services/apiService';
@@ -19,29 +17,29 @@ import { useAgent } from '../hooks/useAgent';
 const DEMO_SCENARIOS = [
   {
     id: 'late-zomato',
-    label: '11:15 PM Zomato (₹720)',
+    label: '11:15 PM Zomato ₹720',
     merchant: 'Zomato',
     amount: 720,
     category: 'Food & Dining',
-    timeOfDay: '11:15 PM (late night after stressful work call)',
-    contextNote: 'Third late-night delivery trigger this week.',
+    timeOfDay: '11:15 PM',
+    contextNote: 'Late night after stressful work call.',
   },
   {
     id: 'payday-myntra',
-    label: 'Payday Myntra Sale (₹3,499)',
+    label: 'Payday Myntra Sale ₹3,499',
     merchant: 'Myntra',
     amount: 3499,
     category: 'Shopping',
-    timeOfDay: '9:30 PM on the 2nd of the month (day after salary)',
+    timeOfDay: '9:30 PM (Day 2 after salary)',
     contextNote: 'Weekend flash sale within 48 hours of salary credit.',
   },
   {
     id: 'chai-point',
-    label: '4:30 PM Chai Point (₹260)',
+    label: '4:30 PM Chai Point ₹260',
     merchant: 'Chai Point',
     amount: 260,
     category: 'Food & Dining',
-    timeOfDay: '4:30 PM on a weekday',
+    timeOfDay: '4:30 PM',
     contextNote: 'Afternoon snack break with colleagues.',
   },
 ];
@@ -60,10 +58,11 @@ export default function MemoryLab() {
   const [searchFilter, setSearchFilter] = useState('');
 
   const [retainText, setRetainText] = useState('');
-  const [retainContext, setRetainContext] = useState('user-preference');
+  const [retainContext, setRetainContext] = useState('late-night-trigger');
+  const [retainType, setRetainType] = useState('OBSERVATION');
   const [retaining, setRetaining] = useState(false);
 
-  const [recallQuery, setRecallQuery] = useState('late night food delivery tone preference');
+  const [recallQuery, setRecallQuery] = useState('zomato late-night');
   const [recallResults, setRecallResults] = useState(null);
   const [recalling, setRecalling] = useState(false);
 
@@ -131,7 +130,7 @@ export default function MemoryLab() {
         amount: comparison.scenario.amount,
       },
       reaction,
-      `Demo comparison scenario: ${comparison.scenario.timeOfDay}`
+      `Before vs After scenario: ${comparison.scenario.timeOfDay}`
     );
     if (res) {
       setFeedbackSent(reaction);
@@ -148,10 +147,10 @@ export default function MemoryLab() {
         userId: 'user-123',
         content: retainText.trim(),
         context: retainContext,
-        tags: [retainContext, 'manual-ui'],
+        tags: [retainContext, retainType.toLowerCase()],
       });
       setRetainText('');
-      toast.success('New memory retained in Hindsight Cloud!');
+      toast.success('Retained to Hindsight Cloud!');
       await Promise.all([loadMemories(searchFilter), refreshHealth()]);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to retain memory');
@@ -184,7 +183,7 @@ export default function MemoryLab() {
       const res = await apiService.reflectOnMemories({
         userId: 'user-123',
         query:
-          'Synthesize Aditi Sharma\'s spending triggers, merchant habits, nudge reactions (followed vs ignored), and what coaching style works best over time.',
+          "Synthesize Aditi Sharma's spending triggers, merchant habits, nudge reactions (followed vs ignored), and what coaching style works best over time.",
       });
       setReflection(res);
     } catch (err) {
@@ -194,40 +193,53 @@ export default function MemoryLab() {
     }
   };
 
+  const filteredLocal = searchFilter.trim()
+    ? memories.filter(
+        (m) =>
+          m.text?.toLowerCase().includes(searchFilter.toLowerCase()) ||
+          m.tags?.some((t) => t.toLowerCase().includes(searchFilter.toLowerCase()))
+      )
+    : memories;
+
   return (
-    <div className="max-w-7xl mx-auto flex flex-col gap-6 pb-20">
-      {/* Status Banner */}
-      <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-blue-950 text-white rounded-2xl p-6 shadow-lg flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div className="flex items-start gap-4">
-          <div className="p-3 rounded-xl bg-white/10 border border-white/15 shrink-0">
-            <BrainCircuit className="text-emerald-300" size={26} />
-          </div>
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-xl font-bold">Hindsight Cloud Memory Lab</h2>
+    <div className="flex flex-col gap-5 pb-20">
+      {/* Dark Navy Status Card */}
+      <section className="rounded-2xl bg-[#0b1220] text-white p-6 shadow-md flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <div className="flex flex-wrap items-center gap-2.5 text-xs mb-2">
+            <span
+              className={`inline-flex items-center gap-1.5 text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${
+                hindsightStatus?.connected
+                  ? 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30'
+                  : 'bg-amber-500/15 text-amber-200 border-amber-400/30'
+              }`}
+            >
               <span
-                className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
-                  hindsightStatus?.connected
-                    ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/30'
-                    : 'bg-amber-500/20 text-amber-200 border border-amber-400/30'
-                }`}
-              >
-                {hindsightStatus?.connected ? 'CONNECTED' : 'DISCONNECTED'}
-              </span>
-            </div>
-            <p className="text-sm text-slate-300 mt-1">
-              Bank <code className="text-indigo-200">{hindsightStatus?.bankId || 'kuber-saathi-user-123'}</code> •{' '}
-              <strong className="text-white">{memoryTotal}</strong> stored memories • LLM:{' '}
-              <code className="text-emerald-200">{hindsightStatus?.llm?.primaryModel || 'openai/gpt-oss-120b'}</code>
-            </p>
+                style={{
+                  width: '6px',
+                  height: '6px',
+                  borderRadius: '9999px',
+                  backgroundColor: hindsightStatus?.connected ? '#34d399' : '#fbbf24',
+                }}
+              />
+              {hindsightStatus?.connected ? 'CONNECTED' : 'DISCONNECTED'}
+            </span>
+            <span className="text-slate-300">
+              Bank: <code className="text-white">{hindsightStatus?.bankId || 'kuber-saathi-user-123'}</code> ·{' '}
+              <strong className="text-emerald-300">{memoryTotal} memories</strong>
+            </span>
           </div>
+          <h2 className="text-2xl font-bold tracking-tight">Hindsight Memory Lab</h2>
+          <p className="text-xs text-slate-400 mt-1 font-mono">
+            Model: {hindsightStatus?.llm?.primaryModel || 'openai/gpt-oss-120b'} · Semantic + Temporal + Feedback Weighting
+          </p>
         </div>
 
-        <div className="flex flex-wrap gap-2.5">
+        <div className="flex flex-wrap gap-2.5 shrink-0">
           <button
             onClick={handleSeed}
             disabled={seeding}
-            className="bg-emerald-500 hover:bg-emerald-600 disabled:opacity-60 text-slate-950 font-semibold text-xs px-4 py-2.5 rounded-xl flex items-center gap-2 transition-colors"
+            className="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-60 text-slate-950 font-semibold text-xs border-0 flex items-center gap-1.5"
           >
             <Database size={14} />
             {seeding ? 'Seeding...' : 'Seed 4-Week History'}
@@ -237,123 +249,131 @@ export default function MemoryLab() {
               loadMemories(searchFilter);
               refreshHealth();
             }}
-            className="bg-white/10 hover:bg-white/20 text-white font-semibold text-xs px-4 py-2.5 rounded-xl border border-white/15 flex items-center gap-2 transition-colors"
+            className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white border border-white/15 font-semibold text-xs flex items-center gap-1.5"
           >
             <RefreshCw size={14} className={loadingMemories ? 'animate-spin' : ''} />
             Refresh
           </button>
         </div>
-      </div>
+      </section>
 
-      {/* BEFORE VS AFTER SHOWCASE */}
-      <section className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
+      {/* Before vs After Card */}
+      <section className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-4">
           <div>
-            <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-              <ArrowRightLeft size={20} className="text-indigo-600" />
-              Before vs. After: Why Hindsight Memory Matters
-            </h3>
-            <p className="text-sm text-slate-500 mt-0.5">
-              Runs the exact same spend scenario through Groq twice — once stateless, once grounded in Hindsight Cloud memory.
+            <h3 className="text-[15px] font-bold text-slate-900">Before vs. After Demo</h3>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Compare generic stateless coaching against Hindsight memory-powered coaching.
             </p>
           </div>
-          <button
-            onClick={handleCompare}
-            disabled={comparing}
-            className="bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white font-semibold text-sm px-5 py-2.5 rounded-xl shadow-md flex items-center justify-center gap-2 shrink-0"
-          >
-            <Sparkles size={16} />
-            {comparing ? 'Running live comparison...' : 'Run Before vs. After'}
-          </button>
+          <div className="flex flex-wrap gap-2">
+            {DEMO_SCENARIOS.map((item) => (
+              <button
+                key={item.id}
+                onClick={() => setScenario(item)}
+                className={`text-xs font-semibold px-3 py-1.5 rounded-full border transition-colors ${
+                  scenario.id === item.id
+                    ? 'bg-emerald-50 border-emerald-400 text-emerald-700'
+                    : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
+                }`}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
         </div>
 
-        {/* Scenario selector */}
-        <div className="flex flex-wrap gap-2 mb-4">
-          {DEMO_SCENARIOS.map((item) => (
-            <button
-              key={item.id}
-              onClick={() => setScenario(item)}
-              className={`text-xs font-semibold px-3.5 py-2 rounded-xl border transition-all ${
-                scenario.id === item.id
-                  ? 'bg-indigo-50 border-indigo-400 text-indigo-700'
-                  : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
-              }`}
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+          <div className="md:col-span-3">
+            <label className="text-[11px] font-semibold text-slate-500 mb-1 block">Merchant</label>
+            <input
+              className="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs bg-white outline-none focus:border-emerald-500"
+              value={scenario.merchant}
+              onChange={(e) => setScenario((s) => ({ ...s, id: 'custom', merchant: e.target.value }))}
+            />
+          </div>
+          <div className="md:col-span-2">
+            <label className="text-[11px] font-semibold text-slate-500 mb-1 block">Amount (₹)</label>
+            <input
+              type="number"
+              className="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs bg-white outline-none focus:border-emerald-500"
+              value={scenario.amount}
+              onChange={(e) => setScenario((s) => ({ ...s, id: 'custom', amount: Number(e.target.value) || 0 }))}
+            />
+          </div>
+          <div className="md:col-span-2">
+            <label className="text-[11px] font-semibold text-slate-500 mb-1 block">Category</label>
+            <select
+              className="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs bg-white outline-none focus:border-emerald-500"
+              value={scenario.category}
+              onChange={(e) => setScenario((s) => ({ ...s, id: 'custom', category: e.target.value }))}
             >
-              {item.label}
+              <option>Food &amp; Dining</option>
+              <option>Shopping</option>
+              <option>Entertainment</option>
+              <option>Groceries</option>
+              <option>Health</option>
+              <option>Transport</option>
+            </select>
+          </div>
+          <div className="md:col-span-2">
+            <label className="text-[11px] font-semibold text-slate-500 mb-1 block">Time</label>
+            <input
+              className="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs bg-white outline-none focus:border-emerald-500"
+              value={scenario.timeOfDay}
+              onChange={(e) => setScenario((s) => ({ ...s, id: 'custom', timeOfDay: e.target.value }))}
+            />
+          </div>
+          <div className="md:col-span-3">
+            <button
+              onClick={handleCompare}
+              disabled={comparing}
+              className="w-full px-4 py-2.5 rounded-xl bg-[#0b1220] hover:bg-slate-800 disabled:opacity-60 text-white text-xs font-semibold border-0 flex items-center justify-center gap-1.5"
+            >
+              <Sparkles size={13} className="text-emerald-300" />
+              {comparing ? 'Comparing...' : 'Run Before vs. After'}
             </button>
-          ))}
+          </div>
         </div>
 
-        {/* Custom scenario fields */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-5">
-          <input
-            className="border border-slate-200 rounded-xl px-3 py-2 text-sm bg-slate-50"
-            value={scenario.merchant}
-            onChange={(e) => setScenario((s) => ({ ...s, id: 'custom', merchant: e.target.value }))}
-            placeholder="Merchant"
-          />
-          <input
-            type="number"
-            className="border border-slate-200 rounded-xl px-3 py-2 text-sm bg-slate-50"
-            value={scenario.amount}
-            onChange={(e) => setScenario((s) => ({ ...s, id: 'custom', amount: Number(e.target.value) || 0 }))}
-            placeholder="Amount (₹)"
-          />
-          <input
-            className="border border-slate-200 rounded-xl px-3 py-2 text-sm bg-slate-50"
-            value={scenario.category}
-            onChange={(e) => setScenario((s) => ({ ...s, id: 'custom', category: e.target.value }))}
-            placeholder="Category"
-          />
-          <input
-            className="border border-slate-200 rounded-xl px-3 py-2 text-sm bg-slate-50"
-            value={scenario.timeOfDay}
-            onChange={(e) => setScenario((s) => ({ ...s, id: 'custom', timeOfDay: e.target.value }))}
-            placeholder="Time / context"
-          />
-        </div>
-
-        {/* Comparison Results */}
-        {comparison ? (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5 flex flex-col justify-between">
+        {comparison && (
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-5">
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 flex flex-col justify-between">
               <div>
-                <div className="flex items-center justify-between mb-3">
-                  <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
                     Without Hindsight Memory
                   </span>
-                  <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-600">
+                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-200 text-slate-600">
                     0 memories used
                   </span>
                 </div>
-                <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap">
-                  {comparison.withoutMemory.response}
-                </p>
+                <p className="text-sm text-slate-700 leading-relaxed">{comparison.withoutMemory.response}</p>
               </div>
-              <p className="text-[11px] text-slate-400 mt-4">
-                Generic advice — forgets goals, tone preference, payday habits, and ignored nudges.
+              <p className="text-[11px] text-slate-400 mt-3">
+                Stateless baseline — forgets goals, tone preference, and ignored nudges.
               </p>
             </div>
 
-            <div className="rounded-2xl border-2 border-emerald-400 bg-emerald-50/50 p-5 flex flex-col gap-4">
+            <div className="rounded-xl border-2 border-emerald-400 bg-emerald-50/40 p-4 flex flex-col gap-3">
               <div>
-                <div className="flex items-center justify-between mb-3">
-                  <span className="text-xs font-bold uppercase tracking-wider text-emerald-800">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-800">
                     With Hindsight Memory
                   </span>
-                  <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-200 text-emerald-900">
+                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-200 text-emerald-900">
                     {comparison.withMemory.memoriesUsed} memories recalled
                   </span>
                 </div>
-                <p className="text-sm text-slate-900 font-medium leading-relaxed whitespace-pre-wrap">
+                <p className="text-sm text-slate-900 font-medium leading-relaxed">
                   {comparison.withMemory.response}
                 </p>
               </div>
 
               {comparison.withMemory.reflectionSummary && (
-                <div className="p-3 rounded-xl bg-white border border-emerald-200">
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-indigo-600 mb-1 flex items-center gap-1">
-                    <Lightbulb size={12} /> Hindsight Reflect Synthesis
+                <div className="p-3 rounded-lg bg-white border border-emerald-200">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 mb-1 flex items-center gap-1">
+                    <Lightbulb size={11} /> Hindsight Reflect Synthesis
                   </div>
                   <p className="text-xs text-slate-600 leading-relaxed">
                     {comparison.withMemory.reflectionSummary}
@@ -361,50 +381,45 @@ export default function MemoryLab() {
                 </div>
               )}
 
-              <div>
-                <p className="text-[11px] font-semibold text-slate-600 mb-2">
-                  Close the learning loop — retain how Aditi reacted:
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    onClick={() => handleFeedback('Followed')}
-                    className={`text-xs font-semibold px-3 py-1.5 rounded-lg border flex items-center gap-1.5 ${
-                      feedbackSent === 'Followed'
-                        ? 'bg-emerald-600 text-white border-emerald-600'
-                        : 'bg-white text-emerald-700 border-emerald-300 hover:bg-emerald-50'
-                    }`}
-                  >
-                    <CheckCircle2 size={14} /> Followed (saved ₹{comparison.scenario.amount})
-                  </button>
-                  <button
-                    onClick={() => handleFeedback('Delayed')}
-                    className={`text-xs font-semibold px-3 py-1.5 rounded-lg border flex items-center gap-1.5 ${
-                      feedbackSent === 'Delayed'
-                        ? 'bg-amber-500 text-white border-amber-500'
-                        : 'bg-white text-amber-700 border-amber-300 hover:bg-amber-50'
-                    }`}
-                  >
-                    <Clock size={14} /> Delayed
-                  </button>
-                  <button
-                    onClick={() => handleFeedback('Ignored')}
-                    className={`text-xs font-semibold px-3 py-1.5 rounded-lg border flex items-center gap-1.5 ${
-                      feedbackSent === 'Ignored'
-                        ? 'bg-rose-600 text-white border-rose-600'
-                        : 'bg-white text-rose-700 border-rose-300 hover:bg-rose-50'
-                    }`}
-                  >
-                    <XCircle size={14} /> Ignored
-                  </button>
-                </div>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  onClick={() => handleFeedback('Followed')}
+                  className={`text-[11px] font-semibold px-3 py-1 rounded-lg border flex items-center gap-1 ${
+                    feedbackSent === 'Followed'
+                      ? 'bg-emerald-600 text-white border-emerald-600'
+                      : 'bg-white text-emerald-700 border-emerald-300'
+                  }`}
+                >
+                  <CheckCircle2 size={12} /> Followed
+                </button>
+                <button
+                  onClick={() => handleFeedback('Delayed')}
+                  className={`text-[11px] font-semibold px-3 py-1 rounded-lg border flex items-center gap-1 ${
+                    feedbackSent === 'Delayed'
+                      ? 'bg-amber-500 text-white border-amber-500'
+                      : 'bg-white text-amber-700 border-amber-300'
+                  }`}
+                >
+                  <Clock size={12} /> Delayed
+                </button>
+                <button
+                  onClick={() => handleFeedback('Ignored')}
+                  className={`text-[11px] font-semibold px-3 py-1 rounded-lg border flex items-center gap-1 ${
+                    feedbackSent === 'Ignored'
+                      ? 'bg-rose-600 text-white border-rose-600'
+                      : 'bg-white text-rose-700 border-rose-300'
+                  }`}
+                >
+                  <XCircle size={12} /> Ignored
+                </button>
               </div>
 
               {comparison.withMemory.recalledMemories?.length > 0 && (
                 <details className="text-xs text-slate-600">
                   <summary className="cursor-pointer font-semibold text-emerald-800">
-                    Inspect {comparison.withMemory.recalledMemories.length} recalled memories used
+                    Inspect {comparison.withMemory.recalledMemories.length} recalled memories
                   </summary>
-                  <ul className="mt-2 space-y-1.5 pl-4 list-disc">
+                  <ul className="mt-1.5 space-y-1 pl-4 list-disc">
                     {comparison.withMemory.recalledMemories.map((m) => (
                       <li key={m.id}>{m.text}</li>
                     ))}
@@ -413,152 +428,158 @@ export default function MemoryLab() {
               )}
             </div>
           </div>
-        ) : (
-          <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-8 text-center text-sm text-slate-500">
-            Click <strong>Run Before vs. After</strong> above to watch Hindsight transform a generic nudge into a personalized coaching intervention.
-          </div>
         )}
       </section>
 
-      {/* RETAIN / RECALL / REFLECT TOOLS */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Retain */}
-        <form onSubmit={handleRetain} className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col gap-3">
-          <h4 className="font-bold text-slate-900 flex items-center gap-2 text-sm">
-            <PlusCircle size={16} className="text-blue-600" /> Retain New Memory
-          </h4>
-          <p className="text-xs text-slate-500">Teach the agent a preference, merchant alias, or goal note.</p>
-          <select
-            value={retainContext}
-            onChange={(e) => setRetainContext(e.target.value)}
-            className="border border-slate-200 rounded-xl px-3 py-2 text-xs bg-slate-50"
-          >
-            <option value="user-preference">Coaching Preference</option>
-            <option value="merchant-alias">Merchant Alias / Rule</option>
-            <option value="goal">Financial Goal</option>
-            <option value="spending-pattern">Spending Trigger Note</option>
-          </select>
+      {/* 3-Column Retain / Recall / Reflect Cards (Stitch numbered layout) */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <form onSubmit={handleRetain} className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col gap-3">
+          <h4 className="text-sm font-bold text-slate-900">1. Retain Memory</h4>
+          <div className="grid grid-cols-2 gap-2">
+            <select
+              value={retainContext}
+              onChange={(e) => setRetainContext(e.target.value)}
+              className="border border-slate-200 rounded-xl px-2.5 py-2 text-xs bg-white"
+            >
+              <option value="late-night-trigger">late-night-trigger</option>
+              <option value="user-preference">user-preference</option>
+              <option value="merchant-alias">merchant-alias</option>
+              <option value="goal">goal</option>
+            </select>
+            <select
+              value={retainType}
+              onChange={(e) => setRetainType(e.target.value)}
+              className="border border-slate-200 rounded-xl px-2.5 py-2 text-xs bg-white"
+            >
+              <option value="OBSERVATION">OBSERVATION</option>
+              <option value="WORLD">WORLD</option>
+            </select>
+          </div>
           <textarea
             rows={3}
             value={retainText}
             onChange={(e) => setRetainText(e.target.value)}
-            placeholder='e.g. "BigBasket counts as essential Groceries; only nudge me after 8 PM."'
-            className="border border-slate-200 rounded-xl px-3 py-2 text-xs bg-slate-50 resize-none"
+            placeholder='e.g. "Avoid Swiggy desserts after 10 PM on weekdays"'
+            className="border border-slate-200 rounded-xl px-3 py-2 text-xs resize-none outline-none focus:border-emerald-500"
           />
           <button
             type="submit"
             disabled={retaining}
-            className="bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white text-xs font-semibold py-2.5 rounded-xl"
+            className="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 disabled:opacity-60 text-white text-xs font-semibold border-0 mt-auto"
           >
-            {retaining ? 'Saving to Hindsight...' : 'Save Memory (retain)'}
+            {retaining ? 'Retaining...' : 'Retain to Hindsight'}
           </button>
         </form>
 
-        {/* Recall */}
-        <form onSubmit={handleRecall} className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col gap-3">
-          <h4 className="font-bold text-slate-900 flex items-center gap-2 text-sm">
-            <Search size={16} className="text-indigo-600" /> Recall Search
-          </h4>
-          <p className="text-xs text-slate-500">Query semantic + entity + temporal memory directly.</p>
-          <input
-            value={recallQuery}
-            onChange={(e) => setRecallQuery(e.target.value)}
-            placeholder="Ask what Hindsight knows..."
-            className="border border-slate-200 rounded-xl px-3 py-2 text-xs bg-slate-50"
-          />
-          <button
-            type="submit"
-            disabled={recalling}
-            className="bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white text-xs font-semibold py-2.5 rounded-xl"
-          >
-            {recalling ? 'Searching...' : 'Search Memories (recall)'}
-          </button>
-          {recallResults && (
-            <div className="max-h-40 overflow-y-auto space-y-2 mt-1">
-              {recallResults.length === 0 ? (
-                <p className="text-xs text-slate-400">No matching memories found.</p>
-              ) : (
-                recallResults.map((r) => (
-                  <div key={r.id} className="p-2.5 rounded-lg bg-indigo-50/60 border border-indigo-100 text-[11px] text-slate-700">
-                    {r.text}
-                  </div>
-                ))
-              )}
-            </div>
-          )}
+        <form onSubmit={handleRecall} className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col gap-3">
+          <h4 className="text-sm font-bold text-slate-900">2. Recall (Semantic + Temporal)</h4>
+          <div className="flex gap-2">
+            <input
+              value={recallQuery}
+              onChange={(e) => setRecallQuery(e.target.value)}
+              placeholder="zomato late-night"
+              className="flex-1 border border-slate-200 rounded-xl px-3 py-2 text-xs outline-none focus:border-emerald-500"
+            />
+            <button
+              type="submit"
+              disabled={recalling}
+              className="px-3.5 py-2 rounded-xl bg-[#0b1220] hover:bg-slate-800 disabled:opacity-60 text-white text-xs font-semibold border-0 flex items-center gap-1"
+            >
+              <Search size={12} /> {recalling ? '...' : 'Recall'}
+            </button>
+          </div>
+          <div className="flex-1 max-h-40 overflow-y-auto space-y-2">
+            {!recallResults ? (
+              <p className="text-xs text-slate-400 text-center py-6">
+                Run Recall to see ranked Hindsight matches.
+              </p>
+            ) : recallResults.length === 0 ? (
+              <p className="text-xs text-slate-400 text-center py-6">No matches found.</p>
+            ) : (
+              recallResults.map((r) => (
+                <div key={r.id} className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-[11px] text-slate-700">
+                  {r.text}
+                </div>
+              ))
+            )}
+          </div>
         </form>
 
-        {/* Reflect */}
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col gap-3">
-          <h4 className="font-bold text-slate-900 flex items-center gap-2 text-sm">
-            <Lightbulb size={16} className="text-amber-500" /> Reflect & Synthesize
-          </h4>
-          <p className="text-xs text-slate-500">Ask Hindsight to reason across all stored facts and form an updated habit profile.</p>
+        <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col gap-3">
+          <h4 className="text-sm font-bold text-slate-900">3. Reflect Synthesis</h4>
+          <p className="text-xs text-slate-500">
+            Synthesizes behavioral patterns across your recalled memories.
+          </p>
+          <div className="flex-1 rounded-xl border border-dashed border-slate-200 bg-slate-50/70 p-3 text-xs text-slate-600 max-h-32 overflow-y-auto leading-relaxed">
+            {reflection ? reflection.text : 'Click Reflect to generate a behavioral synthesis.'}
+          </div>
           <button
             onClick={handleReflect}
             disabled={reflecting}
-            className="bg-amber-500 hover:bg-amber-600 disabled:opacity-60 text-slate-950 text-xs font-semibold py-2.5 rounded-xl"
+            className="w-full py-2.5 rounded-xl bg-[#0b1220] hover:bg-slate-800 disabled:opacity-60 text-white text-xs font-semibold border-0 flex items-center justify-center gap-1.5 mt-auto"
           >
-            {reflecting ? 'Synthesizing...' : 'Generate Habit Reflection (reflect)'}
+            <Brain size={13} className="text-emerald-300" />
+            {reflecting ? 'Synthesizing...' : 'Reflect on Habits'}
           </button>
-          {reflection && (
-            <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-slate-800 max-h-44 overflow-y-auto leading-relaxed">
-              {reflection.text}
-              <div className="text-[10px] text-amber-700 font-semibold mt-2">
-                Grounded in {reflection.basedOnCount} source memory fact(s)
-              </div>
-            </div>
-          )}
         </div>
       </div>
 
-      {/* STORED MEMORIES INSPECTOR */}
-      <section className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+      {/* Memory Bank Inspector */}
+      <section className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-          <h3 className="font-bold text-slate-900 text-base">
-            Stored Memory Bank ({memoryTotal} total)
-          </h3>
-          <div className="flex gap-2">
+          <div>
+            <h3 className="text-[15px] font-bold text-slate-900">
+              Memory Bank Inspector ({memoryTotal})
+            </h3>
+            <p className="text-xs text-slate-500">
+              All WORLD facts and OBSERVATION memories in {hindsightStatus?.bankId || 'kuber-saathi-user-123'}
+            </p>
+          </div>
+          <div className="relative w-full sm:w-64">
+            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
               value={searchFilter}
               onChange={(e) => setSearchFilter(e.target.value)}
-              placeholder="Filter memories..."
-              className="border border-slate-200 rounded-xl px-3 py-1.5 text-xs bg-slate-50"
+              placeholder="Filter by text or #tag..."
+              className="w-full border border-slate-200 rounded-xl pl-8 pr-3 py-2 text-xs bg-white outline-none focus:border-emerald-500"
             />
-            <button
-              onClick={() => loadMemories(searchFilter)}
-              className="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-semibold"
-            >
-              Filter
-            </button>
           </div>
         </div>
 
         {loadingMemories ? (
           <p className="text-sm text-slate-500 py-6 text-center">Loading memories from Hindsight Cloud...</p>
-        ) : memories.length === 0 ? (
+        ) : filteredLocal.length === 0 ? (
           <p className="text-sm text-slate-500 py-6 text-center">
-            No memories found yet. Click <strong>Seed 4-Week History</strong> above to populate the bank!
+            No matching memories. Click <strong>Seed 4-Week History</strong> to populate the bank.
           </p>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-[420px] overflow-y-auto pr-1">
-            {memories.map((m) => (
-              <div key={m.id} className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70">
-                <div className="flex items-center justify-between gap-2 mb-1.5">
-                  <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700">
-                    {m.type || 'memory'}
+            {filteredLocal.map((m) => (
+              <div key={m.id} className="p-4 rounded-xl border border-slate-200 bg-white hover:border-emerald-200 transition-colors">
+                <div className="flex items-center justify-between gap-2 mb-2">
+                  <span
+                    className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md ${
+                      String(m.type).toLowerCase() === 'observation'
+                        ? 'bg-emerald-50 text-emerald-700'
+                        : 'bg-blue-50 text-blue-700'
+                    }`}
+                  >
+                    {m.type || 'WORLD'}
                   </span>
                   {m.date && (
-                    <span className="text-[10px] text-slate-400">
-                      {new Date(m.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
+                    <span className="text-[11px] text-slate-400">
+                      {new Date(m.date).toISOString().slice(0, 10)}
                     </span>
                   )}
                 </div>
                 <p className="text-xs text-slate-700 leading-relaxed">{m.text}</p>
                 {Array.isArray(m.tags) && m.tags.length > 0 && (
-                  <div className="flex flex-wrap gap-1 mt-2">
+                  <div className="flex flex-wrap gap-1.5 mt-2.5">
                     {m.tags.map((t) => (
-                      <span key={t} className="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-500">
+                      <span
+                        key={t}
+                        className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-600"
+                      >
                         #{t}
                       </span>
                     ))}

@@ -12,52 +12,52 @@ const CATEGORY_ICONS = {
   Investments: TrendingUp,
 };
 
-export default function RecentTransactions({ transactions = [], onViewAll }) {
+export default function RecentTransactions({ transactions = [], onAddClick }) {
   return (
     <div>
-      <div className="flex justify-between items-center mb-4">
-        <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Latest Activity</span>
-        {onViewAll && (
+      <div className="flex items-center justify-between mb-4">
+        <h3 className="text-[15px] font-bold text-slate-900">Recent Transactions</h3>
+        {onAddClick && (
           <button
-            onClick={onViewAll}
-            className="bg-transparent text-primary text-xs font-semibold hover:underline"
+            onClick={onAddClick}
+            className="text-xs font-semibold text-emerald-600 hover:text-emerald-700 bg-transparent border-0"
           >
-            View All
+            + Log Spend
           </button>
         )}
       </div>
 
-      <div className="flex flex-col gap-3.5">
-        {transactions.slice(0, 6).map((tx) => {
+      <div className="divide-y divide-slate-100">
+        {transactions.slice(0, 8).map((tx) => {
           const Icon = CATEGORY_ICONS[tx.category] || ShoppingBag;
+          const badgeStyle =
+            tx.type === 'Wants'
+              ? 'bg-rose-50 text-rose-600'
+              : tx.type === 'Investments'
+              ? 'bg-emerald-50 text-emerald-700'
+              : 'bg-blue-50 text-blue-700';
 
           return (
-            <div key={tx.id} className="flex items-center justify-between gap-3">
+            <div key={tx.id} className="py-3 flex items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
-                <div className="p-2.5 rounded-xl bg-slate-100 text-slate-600 shrink-0">
-                  <Icon size={18} />
+                <div className="w-9 h-9 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">
+                  <Icon size={16} />
                 </div>
                 <div className="min-w-0">
-                  <div className="font-semibold text-sm text-slate-900 truncate">{tx.merchant}</div>
+                  <div className="text-sm font-semibold text-slate-900 truncate">{tx.merchant}</div>
                   <div className="text-xs text-slate-500 truncate">
-                    {tx.date} • {tx.category}
+                    {tx.category} · {tx.date}
                   </div>
                 </div>
               </div>
 
               <div className="text-right shrink-0">
-                <div
-                  className={`font-semibold text-sm ${
-                    tx.type === 'Wants' ? 'text-rose-600' : tx.type === 'Investments' ? 'text-emerald-600' : 'text-slate-900'
-                  }`}
-                >
+                <div className="text-sm font-bold text-slate-900">
                   {tx.type === 'Investments' ? '+' : '-'}₹{Number(tx.amount || 0).toLocaleString('en-IN')}
                 </div>
-                {tx.type === 'Wants' && (
-                  <div className="text-[10px] font-semibold text-rose-600 bg-rose-50 px-1.5 py-0.5 rounded inline-block">
-                    Wants
-                  </div>
-                )}
+                <span className={`inline-block text-[10px] font-semibold px-2 py-0.5 rounded-full mt-0.5 ${badgeStyle}`}>
+                  {tx.type || 'Needs'}
+                </span>
               </div>
             </div>
           );
